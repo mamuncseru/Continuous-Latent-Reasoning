@@ -84,7 +84,7 @@ the schedule allows.
   thoughts and the loss covers only the remaining text. Optimizer/scheduler,
   gradient accumulation, mixed precision, resumable checkpoints, JSONL
   metrics, per-stage validation.
-- [ ] **Phase 5 — Generation & evaluation.** Latent-aware greedy decoding
+- [x] **Phase 5 — Generation & evaluation.** Latent-aware greedy decoding
   (run the latent phase, then decode from `<eot>`), answer extraction and
   exact match, and full token accounting: **tokens emitted**, latent steps,
   forward passes, wall-clock latency.

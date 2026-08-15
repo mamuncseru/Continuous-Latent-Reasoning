@@ -114,7 +114,6 @@ class EvalConfig:
 
     max_new_tokens: int = 64
     batch_size: int = 16
-    greedy: bool = True
     seed: int = 0
 
 
