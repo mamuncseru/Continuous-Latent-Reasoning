@@ -76,7 +76,7 @@ the schedule allows.
   latent counts inside a batch, and keeps the graph intact for BPTT. Tests
   assert gradient flow through the latent chain and equivalence with the
   plain model when `K=0`.
-- [ ] **Phase 3 — Baselines.** `cot`, `nocot` and `pause` arms behind the same
+- [x] **Phase 3 — Baselines.** `cot`, `nocot` and `pause` arms behind the same
   `forward`/`generate` interface, so the trainer and evaluator never branch
   on arm.
 - [ ] **Phase 4 — Curriculum trainer.** Coconut's multi-stage schedule: at

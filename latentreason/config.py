@@ -43,19 +43,11 @@ class DataConfig:
     name: Dataset = "gsm8k"
     train_size: int | None = None  # None = all available
     eval_size: int | None = 200
-    max_question_tokens: int = 128
-    max_steps: int = 8  # CoT steps kept per example
+    eval_split: str = "valid"
+    # Token budget per example. Measured on the real data: GSM8k-Aug needs 256
+    # (median 63, max 169) and ProsQA needs 640 (median 406, max 560).
+    max_length: int = 256
     seed: int = 0
-
-    # ProsQA generator knobs (ignored for gsm8k).
-    prosqa_train_size: int = 8000
-    prosqa_hops: tuple[int, int] = (3, 5)
-    prosqa_distractor_branches: int = 3
-
-    def __post_init__(self) -> None:
-        # JSON has no tuples, so a saved-then-loaded config would otherwise
-        # come back with a list here and compare unequal to the original.
-        self.prosqa_hops = tuple(self.prosqa_hops)  # type: ignore[assignment]
 
 
 @dataclass
@@ -86,13 +78,17 @@ class TrainConfig:
 
     # Stage `k` replaces the first `k` CoT steps with `k * thoughts_per_step`
     # continuous thoughts. `max_stage` is inclusive.
-    max_stage: int = 4
+    max_stage: int = 6
     epochs_per_stage: int = 3
     # Mix a fraction of earlier-stage examples into each stage (Coconut's
     # remedy for forgetting the text pathway).
     stage_mix_prob: float = 0.0
     # Reset the optimizer state when the stage advances (the paper does this).
     reset_optimizer_on_stage: bool = True
+    # At the final stage give every example the same latent budget, rather than
+    # one proportional to its own step count. This keeps training and inference
+    # consistent: at test time the step count is unknown, so K must be fixed.
+    pad_latent_to_max: bool = True
 
     batch_size: int = 16
     grad_accum_steps: int = 1
