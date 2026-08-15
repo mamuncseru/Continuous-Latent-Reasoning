@@ -92,6 +92,12 @@ class TrainConfig:
 
     batch_size: int = 16
     grad_accum_steps: int = 1
+    # Group similar question lengths into a batch. Aligning latent runs costs
+    # left padding proportional to the length spread, so this is real compute
+    # on GSM8k, not a micro-optimisation.
+    length_bucketing: bool = True
+    # Smoke-test escape hatch: stop each stage early. None = full epochs.
+    max_steps_per_stage: int | None = None
     lr: float = 1e-4
     weight_decay: float = 0.01
     warmup_ratio: float = 0.03

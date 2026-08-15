@@ -5,8 +5,12 @@ from .encoding import (
     IGNORE_INDEX,
     CurriculumSpec,
     EncodedExample,
+    PreEncoded,
+    SpecialIds,
+    assemble,
     encode_example,
     encode_prompt,
+    pre_encode,
     prepare_tokenizer,
 )
 from .schema import ReasoningExample
@@ -17,6 +21,10 @@ __all__ = [
     "IGNORE_INDEX",
     "CurriculumSpec",
     "EncodedExample",
+    "PreEncoded",
+    "SpecialIds",
+    "assemble",
+    "pre_encode",
     "LatentBatch",
     "ReasoningExample",
     "collate",

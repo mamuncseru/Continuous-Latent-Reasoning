@@ -79,7 +79,7 @@ the schedule allows.
 - [x] **Phase 3 — Baselines.** `cot`, `nocot` and `pause` arms behind the same
   `forward`/`generate` interface, so the trainer and evaluator never branch
   on arm.
-- [ ] **Phase 4 — Curriculum trainer.** Coconut's multi-stage schedule: at
+- [x] **Phase 4 — Curriculum trainer.** Coconut's multi-stage schedule: at
   stage `k` the first `k` CoT steps are replaced by `k × c` continuous
   thoughts and the loss covers only the remaining text. Optimizer/scheduler,
   gradient accumulation, mixed precision, resumable checkpoints, JSONL
