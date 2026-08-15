@@ -1,0 +1,98 @@
+# Roadmap — continuous_latent_reasoning
+
+Project in the **my_ten_agentic_ai** series: **Coconut-style continuous-latent
+reasoning** on a small open-weights model. In latent mode the model's last
+hidden state is fed straight back as the next input embedding — the reasoning
+step never passes through the vocabulary — for `K` "thinking" steps before the
+model decodes a token answer.
+
+We compare it against standard chain-of-thought on two reasoning datasets and
+measure **accuracy** and **tokens emitted**, then document the adaptation
+procedure and where latent reasoning helps versus hurts.
+
+One commit per phase; each phase leaves the repo working and tested. Every
+phase is verifiable **offline on CPU** (tiny random-init models, synthetic
+data). Real training runs go to the SLURM `gpu` partition (A40).
+
+## Design
+
+**Latent loop.** The sequence is laid out as
+
+```
+[question tokens] <bot> [K continuous thoughts] <eot> [answer tokens]
+```
+
+A continuous thought at position `t+1` *is* the last hidden state `h_t` — no
+sampling, no argmax, no embedding-table lookup. That costs `K+1` sequential
+forward passes per example (KV cache reused across them), and gradients flow
+back through the whole chain, so the thoughts are trained only by the answer
+loss that follows them.
+
+**Four arms, one interface.** The pause-token arm is the control that
+separates "extra forward passes" from "continuous feedback":
+
+| Arm | What it emits before the answer | Isolates |
+| --- | --- | --- |
+| `cot` | full chain-of-thought, as tokens | the standard baseline |
+| `nocot` | nothing | lower bound / task priors |
+| `coconut` | `K` continuous thoughts | latent reasoning |
+| `pause` | `K` learnable `<pause>` tokens | extra compute, no feedback |
+
+**Two datasets, chosen to split the result.** The hypothesis under test is
+that latent reasoning trades arithmetic precision for search breadth:
+
+- **GSM8k** — grade-school arithmetic word problems, real data from HF. CoT
+  steps are arithmetic and each one must be *right*; expected to favour CoT.
+- **ProsQA-style graph reasoning** — deterministic generator in this repo, no
+  download. Multi-hop entailment over a random DAG of fictional concepts with
+  distractor branches; the hard part is *search*, not calculation. Expected to
+  favour latent reasoning, which can hold several candidate paths at once
+  instead of committing to one in tokens.
+
+**Base model.** GPT-2 (124M) — the canonical Coconut base, small enough to run
+the full curriculum many times on one A40. Qwen2.5-0.5B is a second base if
+the schedule allows.
+
+## Phases
+
+- [x] **Phase 0 — Scaffold.** Git repo, `.venv`, pinned deps, package
+  skeleton, pytest config, this roadmap, GPU/SLURM smoke test.
+- [ ] **Phase 1 — Data layer.** Unified `ReasoningExample` schema
+  (question / list of CoT steps / answer). GSM8k loader with step
+  segmentation and answer extraction; ProsQA-style synthetic generator
+  (seeded, with distractors and a solvability check); special tokens
+  (`<bot>`, `<eot>`, `<pause>`); stage-aware tokenisation + collator that
+  builds the mixed token/latent sequences and the loss mask.
+- [ ] **Phase 2 — The Coconut model.** `CoconutLM` wrapper around any causal
+  HF model: multi-pass forward that reuses the KV cache, splices each new
+  hidden state into the next input embedding, supports **per-example**
+  latent counts inside a batch, and keeps the graph intact for BPTT. Tests
+  assert gradient flow through the latent chain and equivalence with the
+  plain model when `K=0`.
+- [ ] **Phase 3 — Baselines.** `cot`, `nocot` and `pause` arms behind the same
+  `forward`/`generate` interface, so the trainer and evaluator never branch
+  on arm.
+- [ ] **Phase 4 — Curriculum trainer.** Coconut's multi-stage schedule: at
+  stage `k` the first `k` CoT steps are replaced by `k × c` continuous
+  thoughts and the loss covers only the remaining text. Optimizer/scheduler,
+  gradient accumulation, mixed precision, resumable checkpoints, JSONL
+  metrics, per-stage validation.
+- [ ] **Phase 5 — Generation & evaluation.** Latent-aware greedy decoding
+  (run the latent phase, then decode from `<eot>`), answer extraction and
+  exact match, and full token accounting: **tokens emitted**, latent steps,
+  forward passes, wall-clock latency.
+- [ ] **Phase 6 — Experiment harness.** Config-driven runs, the
+  arm × dataset matrix, a K sweep, SLURM submission scripts, results
+  persisted under `results/<run_id>/`.
+- [ ] **Phase 7 — Training runs on A40.** Execute the matrix for real on the
+  `gpu` partition and collect the numbers.
+- [ ] **Phase 8 — Analysis, report, docs.** Accuracy-vs-tokens tradeoff
+  plots, per-category error analysis, the written **training/adaptation
+  procedure**, and the **where latent reasoning helps vs. hurts** conclusion,
+  grounded in this repo's measurements.
+
+## Reference
+
+Hao et al., *Training Large Language Models to Reason in a Continuous Latent
+Space* (2024) — "Coconut". Goyal et al., *Think before you speak: Training
+LLMs with pause tokens* (2024) — the pause-token control.
