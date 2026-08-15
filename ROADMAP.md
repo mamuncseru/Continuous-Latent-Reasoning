@@ -70,7 +70,7 @@ the schedule allows.
   special tokens (`<bot>`, `<eot>`, `<latent>`, `<pause>`); stage-aware
   encoding that builds the mixed token/latent sequence and its loss mask; and
   a collator that locates each example's contiguous latent run.
-- [ ] **Phase 2 — The Coconut model.** `CoconutLM` wrapper around any causal
+- [x] **Phase 2 — The Coconut model.** `CoconutLM` wrapper around any causal
   HF model: multi-pass forward that reuses the KV cache, splices each new
   hidden state into the next input embedding, supports **per-example**
   latent counts inside a batch, and keeps the graph intact for BPTT. Tests

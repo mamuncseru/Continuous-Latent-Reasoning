@@ -71,6 +71,14 @@ class ModelConfig:
     dtype: str = "float32"
     gradient_checkpointing: bool = False
 
+    # How a hidden state is mapped into input-embedding space before being fed
+    # back: "identity" (Coconut as published), "rescale" (match the embedding
+    # table's mean row norm), or "linear" (learned, initialised to identity).
+    feedback_transform: str = "identity"
+    # Ablation: cut the gradient between consecutive latent slots, removing
+    # backprop-through-time while leaving the forward pass identical.
+    detach_feedback: bool = False
+
 
 @dataclass
 class TrainConfig:
