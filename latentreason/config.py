@@ -17,8 +17,10 @@ from typing import Any, Literal
 Arm = Literal["cot", "nocot", "coconut", "pause"]
 ARMS: tuple[str, ...] = ("cot", "nocot", "coconut", "pause")
 
-Dataset = Literal["gsm8k", "prosqa"]
+Dataset = Literal["gsm8k", "prosqa", "synthetic_arithmetic", "synthetic_graph"]
 DATASETS: tuple[str, ...] = ("gsm8k", "prosqa")
+# Offline stand-ins, used by the demo and the tests; no download required.
+SYNTHETIC_DATASETS: tuple[str, ...] = ("synthetic_arithmetic", "synthetic_graph")
 
 # Special tokens added to the base tokenizer. `<bot>`/`<eot>` bracket the
 # latent phase. `<latent>` is a *placeholder*: it reserves a position in
@@ -115,6 +117,9 @@ class EvalConfig:
     max_new_tokens: int = 64
     batch_size: int = 16
     seed: int = 0
+    # After training, re-evaluate at every stage to trace accuracy against the
+    # number of continuous thoughts actually used.
+    k_sweep: bool = False
 
 
 @dataclass

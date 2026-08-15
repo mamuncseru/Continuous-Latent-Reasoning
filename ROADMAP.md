@@ -88,7 +88,7 @@ the schedule allows.
   (run the latent phase, then decode from `<eot>`), answer extraction and
   exact match, and full token accounting: **tokens emitted**, latent steps,
   forward passes, wall-clock latency.
-- [ ] **Phase 6 — Experiment harness.** Config-driven runs, the
+- [x] **Phase 6 — Experiment harness.** Config-driven runs, the
   arm × dataset matrix, a K sweep, SLURM submission scripts, results
   persisted under `results/<run_id>/`.
 - [ ] **Phase 7 — Training runs on A40.** Execute the matrix for real on the
