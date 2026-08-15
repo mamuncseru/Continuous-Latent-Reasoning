@@ -13,6 +13,7 @@ cd "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 TRAIN_SIZE=50000     # reduced by default; --full uses everything
 EPOCHS=3
+EVAL_SIZE=494        # all of GSM8k-Aug valid; ProsQA valid is 300
 DRY_RUN=0
 SEED=0
 
@@ -23,6 +24,7 @@ while [[ $# -gt 0 ]]; do
     --seed)     SEED="$2"; shift 2 ;;
     --epochs)   EPOCHS="$2"; shift 2 ;;
     --train-size) TRAIN_SIZE="$2"; shift 2 ;;
+    --eval-size)  EVAL_SIZE="$2"; shift 2 ;;
     *) echo "unknown flag: $1" >&2; exit 2 ;;
   esac
 done
@@ -44,7 +46,11 @@ for dataset in gsm8k prosqa; do
       --run-id "${dataset}-${arm}-seed${SEED}"
       --epochs-per-stage "$EPOCHS"
       --batch-size "$BATCH" --eval-batch-size "$EVAL_BATCH"
+      --eval-size "$EVAL_SIZE"
       --seed "$SEED" --k-sweep
+      # Without a checkpoint the only way to re-score a run -- on a bigger
+      # eval set, or on test rather than valid -- is to train it again.
+      --save-checkpoint
     )
     [[ "$TRAIN_SIZE" -gt 0 ]] && args+=(--train-size "$TRAIN_SIZE")
 

@@ -358,7 +358,10 @@ def build_report(results_dir: str | Path, out_path: str | Path,
         "# Continuous-latent reasoning vs. chain-of-thought",
         "",
         f"Base model: `{runs[0]['base_model']}`. "
-        f"{len(runs)} runs across {len(datasets_in(runs))} datasets.",
+        f"{len(runs)} run{'s' if len(runs) != 1 else ''} across "
+        f"{len(datasets_in(runs))} dataset"
+        f"{'s' if len(datasets_in(runs)) != 1 else ''}. "
+        f"Evaluated on {runs[0]['final']['n']} held-out examples per arm.",
         "",
         "| arm | what it emits before the answer |",
         "| --- | --- |",
