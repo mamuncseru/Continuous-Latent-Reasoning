@@ -22,7 +22,15 @@
 
 set -euo pipefail
 
-PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# sbatch copies this script into a spool directory before running it, so
+# BASH_SOURCE points at the copy, not at the repo. SLURM_SUBMIT_DIR is the
+# directory sbatch was invoked from; fall back to BASH_SOURCE when the script
+# is run directly (srun, or by hand).
+if [[ -n "${SLURM_SUBMIT_DIR:-}" ]]; then
+  PROJECT_DIR="$SLURM_SUBMIT_DIR"
+else
+  PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+fi
 cd "$PROJECT_DIR"
 mkdir -p slurm_logs
 
