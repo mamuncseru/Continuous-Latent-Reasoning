@@ -39,15 +39,22 @@ separates "extra forward passes" from "continuous feedback":
 | `pause` | `K` learnable `<pause>` tokens | extra compute, no feedback |
 
 **Two datasets, chosen to split the result.** The hypothesis under test is
-that latent reasoning trades arithmetic precision for search breadth:
+that latent reasoning trades arithmetic precision for search breadth. Both are
+the canonical sets, fetched from the repos the papers published:
 
-- **GSM8k** — grade-school arithmetic word problems, real data from HF. CoT
-  steps are arithmetic and each one must be *right*; expected to favour CoT.
-- **ProsQA-style graph reasoning** — deterministic generator in this repo, no
-  download. Multi-hop entailment over a random DAG of fictional concepts with
-  distractor branches; the hard part is *search*, not calculation. Expected to
-  favour latent reasoning, which can hold several candidate paths at once
-  instead of committing to one in tokens.
+- **GSM8k-Aug** (385,620 train) — grade-school arithmetic whose chains are
+  reduced to bare `<<a*b=c>>` calculations, released with Deng et al.'s
+  implicit-CoT work and the set Coconut trains on. Every step must be
+  numerically *right*; expected to favour CoT. 93% of examples have ≤4 steps,
+  99% ≤6, which is what sets the curriculum depth at `max_stage=6`.
+- **ProsQA** (17,886 train / 300 valid / 500 test) — released with Coconut.
+  Multi-hop entailment over a DAG of invented concepts with distractor
+  branches, ending in a two-way choice; the hard part is *search*, not
+  calculation. Expected to favour latent reasoning, which can hold several
+  candidate paths at once instead of committing to one in tokens. 3–6 steps.
+
+`latentreason/data/synthetic.py` mirrors both shapes in miniature so the test
+suite and the offline demo never touch the network.
 
 **Base model.** GPT-2 (124M) — the canonical Coconut base, small enough to run
 the full curriculum many times on one A40. Qwen2.5-0.5B is a second base if
@@ -57,12 +64,12 @@ the schedule allows.
 
 - [x] **Phase 0 — Scaffold.** Git repo, `.venv`, pinned deps, package
   skeleton, pytest config, this roadmap, GPU/SLURM smoke test.
-- [ ] **Phase 1 — Data layer.** Unified `ReasoningExample` schema
-  (question / list of CoT steps / answer). GSM8k loader with step
-  segmentation and answer extraction; ProsQA-style synthetic generator
-  (seeded, with distractors and a solvability check); special tokens
-  (`<bot>`, `<eot>`, `<pause>`); stage-aware tokenisation + collator that
-  builds the mixed token/latent sequences and the loss mask.
+- [x] **Phase 1 — Data layer.** Unified `ReasoningExample` schema
+  (question / list of CoT steps / answer); GSM8k-Aug and ProsQA loaders with
+  download-once caching; seeded synthetic mirrors of both for offline tests;
+  special tokens (`<bot>`, `<eot>`, `<latent>`, `<pause>`); stage-aware
+  encoding that builds the mixed token/latent sequence and its loss mask; and
+  a collator that locates each example's contiguous latent run.
 - [ ] **Phase 2 — The Coconut model.** `CoconutLM` wrapper around any causal
   HF model: multi-pass forward that reuses the KV cache, splices each new
   hidden state into the next input embedding, supports **per-example**

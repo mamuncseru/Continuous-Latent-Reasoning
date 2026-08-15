@@ -7,3 +7,4 @@ checkpoints/
 slurm_logs/
 *.egg-info/
 .ipynb_checkpoints/
+data/

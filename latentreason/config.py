@@ -21,11 +21,19 @@ Dataset = Literal["gsm8k", "prosqa"]
 DATASETS: tuple[str, ...] = ("gsm8k", "prosqa")
 
 # Special tokens added to the base tokenizer. `<bot>`/`<eot>` bracket the
-# latent phase; `<pause>` is the filler token for the pause-token control.
+# latent phase. `<latent>` is a *placeholder*: it reserves a position in
+# `input_ids` whose embedding the model overwrites with a fed-back hidden
+# state, so token bookkeeping (lengths, masks, positions) stays ordinary.
+# `<pause>` occupies the same slots for the pause-token control, but keeps its
+# own learned embedding — which is precisely the difference being measured.
 BOT_TOKEN = "<bot>"
 EOT_TOKEN = "<eot>"
+LATENT_TOKEN = "<latent>"
 PAUSE_TOKEN = "<pause>"
-SPECIAL_TOKENS: tuple[str, ...] = (BOT_TOKEN, EOT_TOKEN, PAUSE_TOKEN)
+SPECIAL_TOKENS: tuple[str, ...] = (BOT_TOKEN, EOT_TOKEN, LATENT_TOKEN, PAUSE_TOKEN)
+
+# Separates the reasoning region from the final answer.
+ANSWER_MARKER = "###"
 
 
 @dataclass
