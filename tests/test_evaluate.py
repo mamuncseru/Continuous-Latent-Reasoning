@@ -1,5 +1,4 @@
 import pytest
-import torch
 
 from latentreason.config import ExperimentConfig
 from latentreason.curriculum import eval_latent_steps, eval_spec
