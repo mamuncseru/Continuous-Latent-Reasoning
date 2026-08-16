@@ -1,0 +1,57 @@
+{
+  "run_id": "gsm8k-cot-seed0",
+  "arm": "cot",
+  "dataset": "gsm8k",
+  "base_model": "gpt2",
+  "n_train": 50000,
+  "n_eval": 200,
+  "train_seconds": 3107.480589866638,
+  "final": {
+    "n": 200,
+    "accuracy": 0.235,
+    "mean_tokens_emitted": 26.845,
+    "mean_latent_steps": 0.0,
+    "mean_forward_passes": 60.04,
+    "seconds_per_example": 0.013666873769834638,
+    "truncated_fraction": 0.025,
+    "wrong_branch_fraction": null
+  },
+  "per_stage": [
+    {
+      "stage": 0,
+      "n": 200,
+      "accuracy": 0.235,
+      "mean_tokens_emitted": 26.845,
+      "mean_latent_steps": 0.0,
+      "mean_forward_passes": 60.04,
+      "seconds_per_example": 0.01382577521726489,
+      "truncated_fraction": 0.025,
+      "wrong_branch_fraction": null
+    }
+  ],
+  "k_sweep": [],
+  "train_report": {
+    "stages": [
+      {
+        "stage": 0,
+        "train_loss": 0.2373847950698728,
+        "eval_loss": 0.7792056179046631,
+        "seconds": 3104.651247739792,
+        "steps": 16422,
+        "extra": {
+          "accuracy": 0.235,
+          "mean_tokens_emitted": 26.845
+        }
+      }
+    ],
+    "total_seconds": 3107.4777750968933,
+    "total_steps": 16422
+  },
+  "environment": {
+    "torch": "2.5.1+cu121",
+    "cuda": "12.1",
+    "device_name": "NVIDIA A40",
+    "python": "3.11.12",
+    "host": "nedc_012.cluster"
+  }
+}

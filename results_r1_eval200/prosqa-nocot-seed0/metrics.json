@@ -1,0 +1,57 @@
+{
+  "run_id": "prosqa-nocot-seed0",
+  "arm": "nocot",
+  "dataset": "prosqa",
+  "base_model": "gpt2",
+  "n_train": 17886,
+  "n_eval": 200,
+  "train_seconds": 4219.4805743694305,
+  "final": {
+    "n": 200,
+    "accuracy": 0.78,
+    "mean_tokens_emitted": 8.27,
+    "mean_latent_steps": 0.0,
+    "mean_forward_passes": 10.48,
+    "seconds_per_example": 0.013350732997059822,
+    "truncated_fraction": 0.0,
+    "wrong_branch_fraction": 0.22
+  },
+  "per_stage": [
+    {
+      "stage": 0,
+      "n": 200,
+      "accuracy": 0.78,
+      "mean_tokens_emitted": 8.27,
+      "mean_latent_steps": 0.0,
+      "mean_forward_passes": 10.48,
+      "seconds_per_example": 0.013452847832813858,
+      "truncated_fraction": 0.0,
+      "wrong_branch_fraction": 0.22
+    }
+  ],
+  "k_sweep": [],
+  "train_report": {
+    "stages": [
+      {
+        "stage": 0,
+        "train_loss": 0.03428503995602109,
+        "eval_loss": 0.10372775554656982,
+        "seconds": 4216.6700439453125,
+        "steps": 23478,
+        "extra": {
+          "accuracy": 0.78,
+          "mean_tokens_emitted": 8.27
+        }
+      }
+    ],
+    "total_seconds": 4219.47761631012,
+    "total_steps": 23478
+  },
+  "environment": {
+    "torch": "2.5.1+cu121",
+    "cuda": "12.1",
+    "device_name": "NVIDIA A40",
+    "python": "3.11.12",
+    "host": "nedc_012.cluster"
+  }
+}

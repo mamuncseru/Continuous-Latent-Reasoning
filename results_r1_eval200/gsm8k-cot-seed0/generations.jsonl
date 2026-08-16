@@ -1,0 +1,200 @@
+{"example_id": "gsm8k-valid-0", "prediction": "578.8", "raw": " <<2+4=6>> <<6*12=72>> <<72-2=70>> <<70/12=5.833333333333333>> <<5.83*100=578.8>> ### 578.8", "gold": "300", "correct": false, "tokens_emitted": 50, "latent_steps": 0}
+{"example_id": "gsm8k-valid-1", "prediction": "9", "raw": " <<1.5*2=3>> <<2.5+3=5.5>> <<1.5+3+5.5=9>> ### 9", "gold": "10", "correct": false, "tokens_emitted": 35, "latent_steps": 0}
+{"example_id": "gsm8k-valid-2", "prediction": "1400", "raw": " <<30/100*2000=600>> <<2000-600=1400>> ### 1400", "gold": "1400", "correct": true, "tokens_emitted": 19, "latent_steps": 0}
+{"example_id": "gsm8k-valid-3", "prediction": "15", "raw": " <<21/7=3>> <<5*3=15>> ### 15", "gold": "15", "correct": true, "tokens_emitted": 16, "latent_steps": 0}
+{"example_id": "gsm8k-valid-4", "prediction": "240", "raw": " <<200*3=600>> <<600*40/100=240>> ### 240", "gold": "240", "correct": true, "tokens_emitted": 18, "latent_steps": 0}
+{"example_id": "gsm8k-valid-5", "prediction": "70", "raw": " <<100/2=50>> <<50*3/5=30>> <<100-30=70>> ### 70", "gold": "20", "correct": false, "tokens_emitted": 25, "latent_steps": 0}
+{"example_id": "gsm8k-valid-6", "prediction": "40", "raw": " <<40/2=20>> <<20*2=40>> ### 40", "gold": "10", "correct": false, "tokens_emitted": 16, "latent_steps": 0}
+{"example_id": "gsm8k-valid-7", "prediction": "13.33", "raw": " <<2*12=24>> <<1*4=4>> <<3*4=12>> <<24+4+12=40>> <<40/3=13.33>> ### 13.33", "gold": "2", "correct": false, "tokens_emitted": 43, "latent_steps": 0}
+{"example_id": "gsm8k-valid-8", "prediction": "<<2*2.25=5.00>> <<2*3.50=7.00>> <<5+7+0.50=12.50>> <<2*2=4.00>> <<4+3.50=7.50>> <<12.50+7.50=", "raw": " <<2*2.25=5.00>> <<2*3.50=7.00>> <<5+7+0.50=12.50>> <<2*2=4.00>> <<4+3.50=7.50>> <<12.50+7.50=", "gold": "25", "correct": false, "tokens_emitted": 64, "latent_steps": 0}
+{"example_id": "gsm8k-valid-9", "prediction": "25.67", "raw": " <<10/3=3.33>> <<3.33+1=4.33>> <<33-4.33=25.67>> ### 25.67", "gold": "25", "correct": false, "tokens_emitted": 35, "latent_steps": 0}
+{"example_id": "gsm8k-valid-10", "prediction": "7", "raw": " <<14/2=7>> <<15/3=5>> <<7+5=12>> <<12-2-3=7>> ### 7", "gold": "4", "correct": false, "tokens_emitted": 32, "latent_steps": 0}
+{"example_id": "gsm8k-valid-11", "prediction": "70", "raw": " <<98-43=55>> <<55+23=82>> <<82-5=77>> <<77-7=70>> ### 70", "gold": "80", "correct": false, "tokens_emitted": 30, "latent_steps": 0}
+{"example_id": "gsm8k-valid-12", "prediction": "10", "raw": " <<12*10=120>> <<130-120=10>> ### 10", "gold": "10", "correct": true, "tokens_emitted": 16, "latent_steps": 0}
+{"example_id": "gsm8k-valid-13", "prediction": "90", "raw": " <<80-20=60>> <<60/2=30>> <<30*3=90>> <<90+10=100>> <<100-10=90>> ### 90", "gold": "80", "correct": false, "tokens_emitted": 37, "latent_steps": 0}
+{"example_id": "gsm8k-valid-14", "prediction": "25", "raw": " <<27-7=20>> <<27+20=47>> <<103-47=50>> <<50/2=25>> ### 25", "gold": "28", "correct": false, "tokens_emitted": 30, "latent_steps": 0}
+{"example_id": "gsm8k-valid-15", "prediction": "28.57", "raw": " <<85-102=17>> <<17/52*100=28.57>> ### 28.57", "gold": "20", "correct": false, "tokens_emitted": 22, "latent_steps": 0}
+{"example_id": "gsm8k-valid-16", "prediction": "45", "raw": " <<10*2=20>> <<10+20=30>> <<30+15=45>> ### 45", "gold": "45", "correct": true, "tokens_emitted": 23, "latent_steps": 0}
+{"example_id": "gsm8k-valid-17", "prediction": "99", "raw": " <<2*109=212>> <<212-5=187>> <<2*108=216>> <<187+216=399>> <<500-399=99>> ### 99", "gold": "74", "correct": false, "tokens_emitted": 37, "latent_steps": 0}
+{"example_id": "gsm8k-valid-18", "prediction": "130", "raw": " <<60/20=3>> <<3*30=90>> <<10*4=40>> <<90+40=130>> ### 130", "gold": "390", "correct": false, "tokens_emitted": 30, "latent_steps": 0}
+{"example_id": "gsm8k-valid-19", "prediction": "42", "raw": " <<8-2=6>> <<6*7=42>> ### 42", "gold": "54", "correct": false, "tokens_emitted": 16, "latent_steps": 0}
+{"example_id": "gsm8k-valid-20", "prediction": "847.50", "raw": " <<16*8=128>> <<13.5*2=26>> <<128+26=156.50>> <<156.5*5=847.50>> ### 847.50", "gold": "775", "correct": false, "tokens_emitted": 42, "latent_steps": 0}
+{"example_id": "gsm8k-valid-21", "prediction": "73", "raw": " <<2+3+2+2=9>> <<80-9=73>> ### 73", "gold": "4", "correct": false, "tokens_emitted": 20, "latent_steps": 0}
+{"example_id": "gsm8k-valid-22", "prediction": "20", "raw": " <<400/20=20>> ### 20", "gold": "5", "correct": false, "tokens_emitted": 9, "latent_steps": 0}
+{"example_id": "gsm8k-valid-23", "prediction": "1.625", "raw": " <<2*16=32>> <<1*8=8>> <<32-8-3=25>> <<25/16=1.625>> ### 1.625", "gold": "3", "correct": false, "tokens_emitted": 36, "latent_steps": 0}
+{"example_id": "gsm8k-valid-24", "prediction": "10000", "raw": " <<30000-10000=25000>> <<25000*0.40=10000>> ### 10000", "gold": "12000", "correct": false, "tokens_emitted": 21, "latent_steps": 0}
+{"example_id": "gsm8k-valid-25", "prediction": "320", "raw": " <<0.40*400=160>> <<160*2=320>> ### 320", "gold": "320", "correct": true, "tokens_emitted": 18, "latent_steps": 0}
+{"example_id": "gsm8k-valid-26", "prediction": "1", "raw": " <<5*5=25>> <<6*5=30>> <<7*5=35>> <<25+30+35=90>> <<100-90=10>> <<10/7=1.71>> ### 1", "gold": "7", "correct": false, "tokens_emitted": 48, "latent_steps": 0}
+{"example_id": "gsm8k-valid-27", "prediction": "28", "raw": " <<11*2=22>> <<11+10+14=35>> <<35-7=28>> ### 28", "gold": "53", "correct": false, "tokens_emitted": 25, "latent_steps": 0}
+{"example_id": "gsm8k-valid-28", "prediction": "48", "raw": " <<37+28+31=100>> <<100/2=50>> <<50-2=48>> ### 48", "gold": "50", "correct": false, "tokens_emitted": 25, "latent_steps": 0}
+{"example_id": "gsm8k-valid-29", "prediction": "320", "raw": " <<220*1=220>> <<70*2=140>> <<220+140=320>> ### 320", "gold": "360", "correct": false, "tokens_emitted": 23, "latent_steps": 0}
+{"example_id": "gsm8k-valid-30", "prediction": "70", "raw": " <<22/2=11>> <<13*2=26>> <<11+26+13+26=70>> ### 70", "gold": "72", "correct": false, "tokens_emitted": 27, "latent_steps": 0}
+{"example_id": "gsm8k-valid-31", "prediction": "50", "raw": " <<84*2/3=52>> <<52*8=416>> <<416+84=500>> <<500/10=50>> ### 50", "gold": "1200", "correct": false, "tokens_emitted": 32, "latent_steps": 0}
+{"example_id": "gsm8k-valid-32", "prediction": "63", "raw": " <<5*5=25>> <<90-25=65>> <<65-2=63>> ### 63", "gold": "55", "correct": false, "tokens_emitted": 23, "latent_steps": 0}
+{"example_id": "gsm8k-valid-33", "prediction": "0.625", "raw": " <<10*5=50>> <<50/128=0.625>> ### 0.625", "gold": "15", "correct": false, "tokens_emitted": 20, "latent_steps": 0}
+{"example_id": "gsm8k-valid-34", "prediction": "150", "raw": " <<2*100=200>> <<3*50=150>> <<200+150=350>> <<500-350=150>> ### 150", "gold": "150", "correct": true, "tokens_emitted": 30, "latent_steps": 0}
+{"example_id": "gsm8k-valid-35", "prediction": "80", "raw": " <<16*4=64>> <<64/2=32>> <<32/2=16>> <<16+64+16=80>> ### 80", "gold": "56", "correct": false, "tokens_emitted": 32, "latent_steps": 0}
+{"example_id": "gsm8k-valid-36", "prediction": "180", "raw": " <<3*30=90>> <<90/3=30>> <<30+90+30=180>> ### 180", "gold": "80", "correct": false, "tokens_emitted": 25, "latent_steps": 0}
+{"example_id": "gsm8k-valid-37", "prediction": "12", "raw": " <<45+123=168>> <<168/14=12>> ### 12", "gold": "12", "correct": true, "tokens_emitted": 16, "latent_steps": 0}
+{"example_id": "gsm8k-valid-38", "prediction": "55", "raw": " <<60*4=240>> <<240-20=220>> <<220/4=55>> ### 55", "gold": "55", "correct": true, "tokens_emitted": 23, "latent_steps": 0}
+{"example_id": "gsm8k-valid-39", "prediction": "85", "raw": " <<10*5=50>> <<7*5=35>> <<50+35=85>> ### 85", "gold": "15", "correct": false, "tokens_emitted": 23, "latent_steps": 0}
+{"example_id": "gsm8k-valid-40", "prediction": "<<5*1=5>> <<3*2=6>> <<2*3=6>> <<5+6+6=17>> <<17-1=16>> <<5*5=25>> <<3*2=6>> <<25+6=31>> <<16+31=47", "raw": " <<5*1=5>> <<3*2=6>> <<2*3=6>> <<5+6+6=17>> <<17-1=16>> <<5*5=25>> <<3*2=6>> <<25+6=31>> <<16+31=47", "gold": "15", "correct": false, "tokens_emitted": 64, "latent_steps": 0}
+{"example_id": "gsm8k-valid-41", "prediction": "<<500/50=10>> <<10*20=200>> <<10*0.2=2>> <<200+2=22>> <<500*20=10000>> <<10000+22=1102>> <<1102-1000=92>> <<92*20=1680>> <<10000+", "raw": " <<500/50=10>> <<10*20=200>> <<10*0.2=2>> <<200+2=22>> <<500*20=10000>> <<10000+22=1102>> <<1102-1000=92>> <<92*20=1680>> <<10000+", "gold": "8798", "correct": false, "tokens_emitted": 64, "latent_steps": 0}
+{"example_id": "gsm8k-valid-42", "prediction": "110", "raw": " <<25+15=40>> <<150-40=110>> ### 110", "gold": "70", "correct": false, "tokens_emitted": 16, "latent_steps": 0}
+{"example_id": "gsm8k-valid-43", "prediction": "9", "raw": " <<36*.25=9>> ### 9", "gold": "90", "correct": false, "tokens_emitted": 9, "latent_steps": 0}
+{"example_id": "gsm8k-valid-44", "prediction": "8", "raw": " <<50*10=500>> <<4000/500=8>> ### 8", "gold": "8", "correct": true, "tokens_emitted": 16, "latent_steps": 0}
+{"example_id": "gsm8k-valid-45", "prediction": "78.33", "raw": " <<4*7=28>> <<287-28=209>> <<209/3=78.33>> ### 78.33", "gold": "146", "correct": false, "tokens_emitted": 27, "latent_steps": 0}
+{"example_id": "gsm8k-valid-46", "prediction": "9", "raw": " <<2*4=8>> <<26-8=18>> <<18/2=9>> ### 9", "gold": "6", "correct": false, "tokens_emitted": 23, "latent_steps": 0}
+{"example_id": "gsm8k-valid-47", "prediction": "4", "raw": " <<120/60=2>> <<60*(30/60)=30>> <<2-30=-10>> <<120/60=2>> <<30/60=0.5>> <<10-0.5=9.5>> <<9.5/2=4.25>> ### 4", "gold": "90", "correct": false, "tokens_emitted": 64, "latent_steps": 0}
+{"example_id": "gsm8k-valid-48", "prediction": "35", "raw": " <<20*11=220>> <<220-165=35>> ### 35", "gold": "17", "correct": false, "tokens_emitted": 16, "latent_steps": 0}
+{"example_id": "gsm8k-valid-49", "prediction": "2", "raw": " <<8*2=16>> <<16-6=10>> <<10-8=2>> ### 2", "gold": "14", "correct": false, "tokens_emitted": 23, "latent_steps": 0}
+{"example_id": "gsm8k-valid-50", "prediction": "1110", "raw": " <<100-6=94>> <<94/4=19.5>> <<19.5*30=585>> <<585*2=1110>> ### 1110", "gold": "5", "correct": false, "tokens_emitted": 36, "latent_steps": 0}
+{"example_id": "gsm8k-valid-51", "prediction": "30", "raw": " <<30+25+35=90>> <<90/3=30>> ### 30", "gold": "30", "correct": true, "tokens_emitted": 18, "latent_steps": 0}
+{"example_id": "gsm8k-valid-52", "prediction": "12000", "raw": " <<2*4000=8000>> <<8000+4000=12000>> ### 12000", "gold": "12000", "correct": true, "tokens_emitted": 18, "latent_steps": 0}
+{"example_id": "gsm8k-valid-53", "prediction": "<<5600*7/100=4480>> <<4480*7/100=3846.8>> <<3846.8*7/100=351.56>> <<351.56*7/100=28.472>> <<28.472*7/100=23.755>>", "raw": " <<5600*7/100=4480>> <<4480*7/100=3846.8>> <<3846.8*7/100=351.56>> <<351.56*7/100=28.472>> <<28.472*7/100=23.755>>", "gold": "6384", "correct": false, "tokens_emitted": 64, "latent_steps": 0}
+{"example_id": "gsm8k-valid-54", "prediction": "10", "raw": " <<3+5=8>> <<8+2=10>> ### 10", "gold": "13", "correct": false, "tokens_emitted": 16, "latent_steps": 0}
+{"example_id": "gsm8k-valid-55", "prediction": "480", "raw": " <<60/30=2>> <<2*8=16>> <<16*30=480>> ### 480", "gold": "480", "correct": true, "tokens_emitted": 23, "latent_steps": 0}
+{"example_id": "gsm8k-valid-56", "prediction": "1500", "raw": " <<5*300=1500>> <<2*50=100>> <<1500+100+2000=3500>> <<4000-3500=1500>> ### 1500", "gold": "3000", "correct": false, "tokens_emitted": 34, "latent_steps": 0}
+{"example_id": "gsm8k-valid-57", "prediction": "8", "raw": " <<4*2=8>> ### 8", "gold": "10", "correct": false, "tokens_emitted": 9, "latent_steps": 0}
+{"example_id": "gsm8k-valid-58", "prediction": "180", "raw": " <<45*3=135>> <<3*2=6>> <<135+6+45=180>> ### 180", "gold": "450", "correct": false, "tokens_emitted": 25, "latent_steps": 0}
+{"example_id": "gsm8k-valid-59", "prediction": "155", "raw": " <<4*60=240>> <<45+50=95>> <<240-95=155>> ### 155", "gold": "55", "correct": false, "tokens_emitted": 23, "latent_steps": 0}
+{"example_id": "gsm8k-valid-60", "prediction": "46", "raw": " <<25-2=23>> <<23-4=21>> <<21+25=46>> ### 46", "gold": "6", "correct": false, "tokens_emitted": 23, "latent_steps": 0}
+{"example_id": "gsm8k-valid-61", "prediction": "42", "raw": " <<10*3=30>> <<30+12=42>> ### 42", "gold": "8", "correct": false, "tokens_emitted": 16, "latent_steps": 0}
+{"example_id": "gsm8k-valid-62", "prediction": "83.33", "raw": " <<800*0.25=200>> <<800+200=1000>> <<1000*50=50000>> <<12*50=600>> <<50000/600=83.33>> ### 83.33", "gold": "9", "correct": false, "tokens_emitted": 45, "latent_steps": 0}
+{"example_id": "gsm8k-valid-63", "prediction": "1998", "raw": " <<2025-3=1997>> <<1997+2=1998>> ### 1998", "gold": "2000", "correct": false, "tokens_emitted": 17, "latent_steps": 0}
+{"example_id": "gsm8k-valid-64", "prediction": "108", "raw": " <<9*11=99>> <<7*1=7>> <<99+7=108>> ### 108", "gold": "179", "correct": false, "tokens_emitted": 23, "latent_steps": 0}
+{"example_id": "gsm8k-valid-65", "prediction": "8000", "raw": " <<200*10=2000>> <<2000/50=40>> <<40*10=400>> <<400*20=8000>> ### 8000", "gold": "50", "correct": false, "tokens_emitted": 30, "latent_steps": 0}
+{"example_id": "gsm8k-valid-66", "prediction": "2040", "raw": " <<2000*2/100=40>> <<2000+40=2040>> ### 2040", "gold": "2040", "correct": true, "tokens_emitted": 20, "latent_steps": 0}
+{"example_id": "gsm8k-valid-67", "prediction": "19", "raw": " <<4*8=32>> <<600/32=18.75>> ### 19", "gold": "300", "correct": false, "tokens_emitted": 18, "latent_steps": 0}
+{"example_id": "gsm8k-valid-68", "prediction": "5000", "raw": " <<500*0.2=100>> <<100*50=5000>> ### 5000", "gold": "5000", "correct": true, "tokens_emitted": 18, "latent_steps": 0}
+{"example_id": "gsm8k-valid-69", "prediction": "48", "raw": " <<6*3=18>> <<6*5=30>> <<18+30=48>> ### 48", "gold": "1080", "correct": false, "tokens_emitted": 23, "latent_steps": 0}
+{"example_id": "gsm8k-valid-70", "prediction": "11520", "raw": " <<18*10=180>> <<180*8=1440>> <<1440*2=2880>> <<2880*5=11520>> ### 11520", "gold": "990", "correct": false, "tokens_emitted": 36, "latent_steps": 0}
+{"example_id": "gsm8k-valid-71", "prediction": "30", "raw": " <<20/2=10>> <<300/10=30>> ### 30", "gold": "30", "correct": true, "tokens_emitted": 16, "latent_steps": 0}
+{"example_id": "gsm8k-valid-72", "prediction": "10", "raw": " <<10*20=200>> <<200-50=150>> <<150/20=7.5>> <<8*20=160>> <<160-150=10>> ### 10", "gold": "60", "correct": false, "tokens_emitted": 39, "latent_steps": 0}
+{"example_id": "gsm8k-valid-73", "prediction": "1200", "raw": " <<90*2/3=60>> <<90-60=30>> <<60*10=600>> <<100/100*600=600>> <<600+600=1200>> ### 1200", "gold": "40", "correct": false, "tokens_emitted": 41, "latent_steps": 0}
+{"example_id": "gsm8k-valid-74", "prediction": "10", "raw": " <<90/3=30>> <<90-40=50>> <<30+50=80>> <<90-80=10>> ### 10", "gold": "160", "correct": false, "tokens_emitted": 30, "latent_steps": 0}
+{"example_id": "gsm8k-valid-75", "prediction": "25", "raw": " <<5-5=0>> <<0/0.5=0>> <<0*20=20>> <<20*1/4=5>> <<20+5=25>> ### 25", "gold": "40", "correct": false, "tokens_emitted": 41, "latent_steps": 0}
+{"example_id": "gsm8k-valid-76", "prediction": "59", "raw": " <<4*11=44>> <<44+2=46>> <<46+11=57>> <<57+2=59>> ### 59", "gold": "59", "correct": true, "tokens_emitted": 30, "latent_steps": 0}
+{"example_id": "gsm8k-valid-77", "prediction": "759", "raw": " <<300*2=600>> <<600+9=759>> ### 759", "gold": "97", "correct": false, "tokens_emitted": 17, "latent_steps": 0}
+{"example_id": "gsm8k-valid-78", "prediction": "60", "raw": " <<180*(2/3)=120>> <<180-120=60>> ### 60", "gold": "60", "correct": true, "tokens_emitted": 19, "latent_steps": 0}
+{"example_id": "gsm8k-valid-79", "prediction": "45", "raw": " <<3*5=15>> <<15*3=45>> ### 45", "gold": "45", "correct": true, "tokens_emitted": 16, "latent_steps": 0}
+{"example_id": "gsm8k-valid-80", "prediction": "310", "raw": " <<810/3=270>> <<270+810=310>> ### 310", "gold": "30", "correct": false, "tokens_emitted": 17, "latent_steps": 0}
+{"example_id": "gsm8k-valid-81", "prediction": "100", "raw": " <<3*16=48>> <<16/2=8>> <<10*3=30>> <<48+8+30=100>> ### 100", "gold": "50", "correct": false, "tokens_emitted": 32, "latent_steps": 0}
+{"example_id": "gsm8k-valid-82", "prediction": "6", "raw": " <<2*50=100>> <<2*50=100>> <<100+100+60=240>> <<240*.6=144>> <<240-144=96>> <<5+1=6>> ### 6", "gold": "360", "correct": false, "tokens_emitted": 46, "latent_steps": 0}
+{"example_id": "gsm8k-valid-83", "prediction": "0.86", "raw": " <<1/5*28=5.6>> <<5.6/7=0.8571428571428571>> ### 0.86", "gold": "20", "correct": false, "tokens_emitted": 33, "latent_steps": 0}
+{"example_id": "gsm8k-valid-84", "prediction": "5", "raw": " <<50/2=25>> <<20+25=45>> <<50-45=5>> ### 5", "gold": "180", "correct": false, "tokens_emitted": 23, "latent_steps": 0}
+{"example_id": "gsm8k-valid-85", "prediction": "90", "raw": " <<10*2=20>> <<5*5=25>> <<20+25=45>> <<2*45=90>> ### 90", "gold": "50", "correct": false, "tokens_emitted": 30, "latent_steps": 0}
+{"example_id": "gsm8k-valid-86", "prediction": "90", "raw": " <<10*20=200>> <<200/2=100>> <<100-10=90>> ### 90", "gold": "18", "correct": false, "tokens_emitted": 23, "latent_steps": 0}
+{"example_id": "gsm8k-valid-87", "prediction": "319.67", "raw": " <<50+9+121=282>> <<1500-282=1232>> <<1232/6=319.6666666666667>> ### 319.67", "gold": "220", "correct": false, "tokens_emitted": 33, "latent_steps": 0}
+{"example_id": "gsm8k-valid-88", "prediction": "30", "raw": " <<60-10=50>> <<50/2=25>> <<25+5=30>> ### 30", "gold": "30", "correct": true, "tokens_emitted": 23, "latent_steps": 0}
+{"example_id": "gsm8k-valid-90", "prediction": "9000", "raw": " <<5*12=60>> <<150*60=9000.00>> ### 9000", "gold": "9000", "correct": true, "tokens_emitted": 19, "latent_steps": 0}
+{"example_id": "gsm8k-valid-91", "prediction": "5", "raw": " <<9*10=90>> <<90/18=5>> ### 5", "gold": "60", "correct": false, "tokens_emitted": 16, "latent_steps": 0}
+{"example_id": "gsm8k-valid-92", "prediction": "120", "raw": " <<720/.1=1200>> <<1200*10*.01=120>> ### 120", "gold": "360", "correct": false, "tokens_emitted": 18, "latent_steps": 0}
+{"example_id": "gsm8k-valid-93", "prediction": "4", "raw": " <<24-4=20>> <<2*4=8>> <<8/2=4>> <<20-4-8-4=4>> ### 4", "gold": "10", "correct": false, "tokens_emitted": 34, "latent_steps": 0}
+{"example_id": "gsm8k-valid-94", "prediction": "40", "raw": " <<25+35=60>> <<100-60=40>> ### 40", "gold": "40", "correct": true, "tokens_emitted": 16, "latent_steps": 0}
+{"example_id": "gsm8k-valid-95", "prediction": "10", "raw": " <<24/2=12>> <<12+8=20>> <<20/2=10>> <<20-10=10>> ### 10", "gold": "34", "correct": false, "tokens_emitted": 30, "latent_steps": 0}
+{"example_id": "gsm8k-valid-96", "prediction": "7", "raw": " <<4/5*60=48>> <<60-48=12>> <<1/5*12=2.4>> <<12-2=10>> <<10-3=7>> ### 7", "gold": "9", "correct": false, "tokens_emitted": 43, "latent_steps": 0}
+{"example_id": "gsm8k-valid-97", "prediction": "6250", "raw": " <<500*20/100=100>> <<100/4=25>> <<100+25=125>> <<500*4/4=500>> <<125*500=6250>> ### 6250", "gold": "25", "correct": false, "tokens_emitted": 43, "latent_steps": 0}
+{"example_id": "gsm8k-valid-98", "prediction": "5.33", "raw": " <<12+20=32>> <<32/6=5.33>> ### 5.33", "gold": "16", "correct": false, "tokens_emitted": 20, "latent_steps": 0}
+{"example_id": "gsm8k-valid-99", "prediction": "130", "raw": " <<2*2=4>> <<4+1=5>> <<2+2+4+5=13>> <<13*10=130>> ### 130", "gold": "160", "correct": false, "tokens_emitted": 34, "latent_steps": 0}
+{"example_id": "gsm8k-valid-100", "prediction": "13", "raw": " <<630/90=7>> <<800/40=20>> <<20-7=13>> ### 13", "gold": "13", "correct": true, "tokens_emitted": 23, "latent_steps": 0}
+{"example_id": "gsm8k-valid-101", "prediction": "90", "raw": " <<40*1.5=60>> <<30*1=30>> <<60+30=90>> ### 90", "gold": "205", "correct": false, "tokens_emitted": 25, "latent_steps": 0}
+{"example_id": "gsm8k-valid-102", "prediction": "7.6", "raw": " <<15+5=20>> <<56-20-8-3=37>> <<37/5=7.6>> ### 7.6", "gold": "10", "correct": false, "tokens_emitted": 31, "latent_steps": 0}
+{"example_id": "gsm8k-valid-103", "prediction": "400", "raw": " <<2*8=16>> <<16*5=80>> <<80*5=400>> ### 400", "gold": "160", "correct": false, "tokens_emitted": 23, "latent_steps": 0}
+{"example_id": "gsm8k-valid-104", "prediction": "45", "raw": " <<100-10=90>> <<90/2=45>> <<90-45=45>> ### 45", "gold": "45", "correct": true, "tokens_emitted": 23, "latent_steps": 0}
+{"example_id": "gsm8k-valid-105", "prediction": "144", "raw": " <<2*30=60>> <<30+60=90>> <<3/5*90=54>> <<90+54=144>> ### 144", "gold": "144", "correct": true, "tokens_emitted": 32, "latent_steps": 0}
+{"example_id": "gsm8k-valid-106", "prediction": "20", "raw": " <<35*2=70>> <<70-50=20>> ### 20", "gold": "20", "correct": true, "tokens_emitted": 16, "latent_steps": 0}
+{"example_id": "gsm8k-valid-107", "prediction": "648", "raw": " <<4*9=36>> <<36*6=216>> <<216*3=648>> ### 648", "gold": "72000", "correct": false, "tokens_emitted": 24, "latent_steps": 0}
+{"example_id": "gsm8k-valid-108", "prediction": "80", "raw": " <<2*30=60>> <<20+60=80>> ### 80", "gold": "80", "correct": true, "tokens_emitted": 16, "latent_steps": 0}
+{"example_id": "gsm8k-valid-109", "prediction": "8", "raw": " <<12/2=6>> <<6+2=8>> ### 8", "gold": "7", "correct": false, "tokens_emitted": 16, "latent_steps": 0}
+{"example_id": "gsm8k-valid-110", "prediction": "224", "raw": " <<8*7=56>> <<56*4=224>> ### 224", "gold": "224", "correct": true, "tokens_emitted": 16, "latent_steps": 0}
+{"example_id": "gsm8k-valid-111", "prediction": "1110.5", "raw": " <<650*25/100=162.5>> <<650-162.5=552.5>> <<552.5*2=1110.5>> ### 1110.5", "gold": "975", "correct": false, "tokens_emitted": 39, "latent_steps": 0}
+{"example_id": "gsm8k-valid-112", "prediction": "3600", "raw": " <<50*0.1=5>> <<5*24=120>> <<120*30=3600>> ### 3600", "gold": "3600", "correct": true, "tokens_emitted": 27, "latent_steps": 0}
+{"example_id": "gsm8k-valid-113", "prediction": "750", "raw": " <<150*5=750>> ### 750", "gold": "1500", "correct": false, "tokens_emitted": 9, "latent_steps": 0}
+{"example_id": "gsm8k-valid-114", "prediction": "184", "raw": " <<23+19=46>> <<46*4=184>> ### 184", "gold": "168", "correct": false, "tokens_emitted": 16, "latent_steps": 0}
+{"example_id": "gsm8k-valid-115", "prediction": "24", "raw": " <<13-5=8>> <<3*8=24>> ### 24", "gold": "27", "correct": false, "tokens_emitted": 16, "latent_steps": 0}
+{"example_id": "gsm8k-valid-116", "prediction": "4", "raw": " <<2*2=4>> <<12-4-4=4>> ### 4", "gold": "6", "correct": false, "tokens_emitted": 18, "latent_steps": 0}
+{"example_id": "gsm8k-valid-117", "prediction": "600", "raw": " <<400*1.5=600>> <<600-400=200>> <<200*3=600>> ### 600", "gold": "600", "correct": true, "tokens_emitted": 25, "latent_steps": 0}
+{"example_id": "gsm8k-valid-118", "prediction": "47", "raw": " <<120*85*.01=102>> <<102*60*.01=58.4>> <<102-58.4=46.6>> ### 47", "gold": "30", "correct": false, "tokens_emitted": 33, "latent_steps": 0}
+{"example_id": "gsm8k-valid-119", "prediction": "59.2", "raw": " <<4*10=40>> <<2*5=10>> <<1*20=20>> <<40+10+20=70>> <<18/100*70=10.8>> <<70-10.8=59.2>> ### 59.2", "gold": "102", "correct": false, "tokens_emitted": 56, "latent_steps": 0}
+{"example_id": "gsm8k-valid-120", "prediction": "5", "raw": " <<25*2=50>> <<25+50=75>> <<80-75=5>> ### 5", "gold": "10", "correct": false, "tokens_emitted": 23, "latent_steps": 0}
+{"example_id": "gsm8k-valid-121", "prediction": "8", "raw": " <<8/2=4>> <<4*2=8>> ### 8", "gold": "25", "correct": false, "tokens_emitted": 16, "latent_steps": 0}
+{"example_id": "gsm8k-valid-122", "prediction": "96", "raw": " <<6*2=12>> <<12*8=96>> ### 96", "gold": "24", "correct": false, "tokens_emitted": 16, "latent_steps": 0}
+{"example_id": "gsm8k-valid-123", "prediction": "12", "raw": " <<15-5=10>> <<10+2=12>> ### 12", "gold": "22", "correct": false, "tokens_emitted": 16, "latent_steps": 0}
+{"example_id": "gsm8k-valid-124", "prediction": "5.5", "raw": " <<10+2.5=12.5>> <<12.5*.2=2>> <<12.5+2=14.5>> <<20-14.5=5.5>> ### 5.5", "gold": "5", "correct": false, "tokens_emitted": 46, "latent_steps": 0}
+{"example_id": "gsm8k-valid-125", "prediction": "70", "raw": " <<20*60=1200>> <<250-1200=70>> ### 70", "gold": "90", "correct": false, "tokens_emitted": 16, "latent_steps": 0}
+{"example_id": "gsm8k-valid-126", "prediction": "2.67", "raw": " <<96/3=32>> <<32/12=2.6666666666666665>> ### 2.67", "gold": "24", "correct": false, "tokens_emitted": 23, "latent_steps": 0}
+{"example_id": "gsm8k-valid-127", "prediction": "0", "raw": " <<3+1=4>> <<4-4=0>> <<0/4=0>> ### 0", "gold": "8", "correct": false, "tokens_emitted": 23, "latent_steps": 0}
+{"example_id": "gsm8k-valid-128", "prediction": "640", "raw": " <<200-(200*0.2)=160>> <<200+160=360>> <<2*160=320>> <<360+320=640>> ### 640", "gold": "680", "correct": false, "tokens_emitted": 34, "latent_steps": 0}
+{"example_id": "gsm8k-valid-129", "prediction": "290", "raw": " <<30*10=300>> <<300-20=280>> <<280+10=310>> <<310-20=290>> ### 290", "gold": "56", "correct": false, "tokens_emitted": 30, "latent_steps": 0}
+{"example_id": "gsm8k-valid-130", "prediction": "4", "raw": " <<15/4=3.75>> <<15-3=12>> <<12/3=4>> ### 4", "gold": "20", "correct": false, "tokens_emitted": 25, "latent_steps": 0}
+{"example_id": "gsm8k-valid-131", "prediction": "140", "raw": " <<20+25=45>> <<45+50=95>> <<20+45+95=140>> ### 140", "gold": "135", "correct": false, "tokens_emitted": 25, "latent_steps": 0}
+{"example_id": "gsm8k-valid-132", "prediction": "42", "raw": " <<2*12=24>> <<18-12=6>> <<6+24+6=42>> ### 42", "gold": "2", "correct": false, "tokens_emitted": 25, "latent_steps": 0}
+{"example_id": "gsm8k-valid-133", "prediction": "13200", "raw": " <<2000*.8=1600>> <<2000*.9=1800>> <<2000-1600-1800=200>> <<15000-200=13200>> ### 13200", "gold": "3000", "correct": false, "tokens_emitted": 35, "latent_steps": 0}
+{"example_id": "gsm8k-valid-134", "prediction": "73", "raw": " <<1200-900=300>> <<300/4=75>> <<75-2=73>> ### 73", "gold": "1040", "correct": false, "tokens_emitted": 23, "latent_steps": 0}
+{"example_id": "gsm8k-valid-135", "prediction": "80", "raw": " <<40*2=80>> ### 80", "gold": "320", "correct": false, "tokens_emitted": 9, "latent_steps": 0}
+{"example_id": "gsm8k-valid-136", "prediction": "13.67", "raw": " <<12/2=6>> <<14/3=4.67>> <<6/2=3>> <<6+4.67+3=13.67>> ### 13.67", "gold": "17", "correct": false, "tokens_emitted": 40, "latent_steps": 0}
+{"example_id": "gsm8k-valid-137", "prediction": "125", "raw": " <<200/2=100>> <<100+25=125>> ### 125", "gold": "405", "correct": false, "tokens_emitted": 16, "latent_steps": 0}
+{"example_id": "gsm8k-valid-138", "prediction": "2880", "raw": " <<60*80/100=48>> <<48*60=2880>> ### 2880", "gold": "108", "correct": false, "tokens_emitted": 20, "latent_steps": 0}
+{"example_id": "gsm8k-valid-139", "prediction": "3.5", "raw": " <<36/4=9>> <<66/9=7>> <<7*0.5=3.5>> ### 3.5", "gold": "1", "correct": false, "tokens_emitted": 29, "latent_steps": 0}
+{"example_id": "gsm8k-valid-140", "prediction": "25", "raw": " <<4+3=7>> <<7*2=14>> <<4+7+14=25>> <<50-25=25>> ### 25", "gold": "17", "correct": false, "tokens_emitted": 32, "latent_steps": 0}
+{"example_id": "gsm8k-valid-141", "prediction": "3", "raw": " <<8-3=5>> <<40/100*5=2>> <<5-2=3>> ### 3", "gold": "24", "correct": false, "tokens_emitted": 25, "latent_steps": 0}
+{"example_id": "gsm8k-valid-142", "prediction": "30", "raw": " <<10*3=30>> ### 30", "gold": "15", "correct": false, "tokens_emitted": 9, "latent_steps": 0}
+{"example_id": "gsm8k-valid-143", "prediction": "48", "raw": " <<3*12=36>> <<36*1/3=12>> <<12-5=7>> <<36+12=48>> ### 48", "gold": "55", "correct": false, "tokens_emitted": 32, "latent_steps": 0}
+{"example_id": "gsm8k-valid-144", "prediction": "8", "raw": " <<46-19=27>> <<27-19=8>> ### 8", "gold": "8", "correct": true, "tokens_emitted": 16, "latent_steps": 0}
+{"example_id": "gsm8k-valid-145", "prediction": "45", "raw": " <<180/2=90>> <<90/2=45>> ### 45", "gold": "45", "correct": true, "tokens_emitted": 16, "latent_steps": 0}
+{"example_id": "gsm8k-valid-146", "prediction": "45", "raw": " <<10+5=15>> <<15*3=45>> ### 45", "gold": "45", "correct": true, "tokens_emitted": 16, "latent_steps": 0}
+{"example_id": "gsm8k-valid-147", "prediction": "32", "raw": " <<1*5=5>> <<3+5=8>> <<8*4=32>> ### 32", "gold": "52", "correct": false, "tokens_emitted": 23, "latent_steps": 0}
+{"example_id": "gsm8k-valid-148", "prediction": "63", "raw": " <<23*2=46>> <<107-46=63>> ### 63", "gold": "61", "correct": false, "tokens_emitted": 16, "latent_steps": 0}
+{"example_id": "gsm8k-valid-149", "prediction": "123.5", "raw": " <<63/3=21>> <<63/2=31.5>> <<21+31.5+63=123.5>> ### 123.5", "gold": "231", "correct": false, "tokens_emitted": 33, "latent_steps": 0}
+{"example_id": "gsm8k-valid-150", "prediction": "10", "raw": " <<50/8=6.25>> <<75/6.25=10>> ### 10", "gold": "12", "correct": false, "tokens_emitted": 20, "latent_steps": 0}
+{"example_id": "gsm8k-valid-151", "prediction": "192", "raw": " <<220*10*.01=22>> <<220-22=192>> ### 192", "gold": "198", "correct": false, "tokens_emitted": 18, "latent_steps": 0}
+{"example_id": "gsm8k-valid-152", "prediction": "32", "raw": " <<48/3=16>> <<16*2=32>> ### 32", "gold": "32", "correct": true, "tokens_emitted": 16, "latent_steps": 0}
+{"example_id": "gsm8k-valid-153", "prediction": "300", "raw": " <<90/2=45>> <<45/3=15>> <<20*15=300>> ### 300", "gold": "2000", "correct": false, "tokens_emitted": 23, "latent_steps": 0}
+{"example_id": "gsm8k-valid-154", "prediction": "35", "raw": " <<36*1.5=54>> <<4*70=280>> <<280/2=140>> <<140/4=35>> ### 35", "gold": "140", "correct": false, "tokens_emitted": 32, "latent_steps": 0}
+{"example_id": "gsm8k-valid-155", "prediction": "72", "raw": " <<6*2=12>> <<12*2=24>> <<24*2=48>> <<48/20=2.4>> <<2.4*30=72>> ### 72", "gold": "9", "correct": false, "tokens_emitted": 41, "latent_steps": 0}
+{"example_id": "gsm8k-valid-156", "prediction": "600", "raw": " <<2*30=60>> <<60*10=600>> ### 600", "gold": "600", "correct": true, "tokens_emitted": 16, "latent_steps": 0}
+{"example_id": "gsm8k-valid-157", "prediction": "324", "raw": " <<90*4=360>> <<360/10=36>> <<60*5=300>> <<36+300=324>> ### 324", "gold": "640", "correct": false, "tokens_emitted": 30, "latent_steps": 0}
+{"example_id": "gsm8k-valid-158", "prediction": "63", "raw": " <<21*2=42>> <<21+42=63>> ### 63", "gold": "63", "correct": true, "tokens_emitted": 16, "latent_steps": 0}
+{"example_id": "gsm8k-valid-159", "prediction": "29", "raw": " <<9+21+6=36>> <<36-7=29>> ### 29", "gold": "25", "correct": false, "tokens_emitted": 18, "latent_steps": 0}
+{"example_id": "gsm8k-valid-160", "prediction": "28", "raw": " <<80*1/2=40>> <<80-40=40>> <<40*1/5=8>> <<40-8=32>> <<32*1/8=4>> <<32-4=28>> ### 28", "gold": "20", "correct": false, "tokens_emitted": 50, "latent_steps": 0}
+{"example_id": "gsm8k-valid-161", "prediction": "52", "raw": " <<8+6=14>> <<14*3=42>> <<42+2=44>> <<44+8=52>> ### 52", "gold": "20", "correct": false, "tokens_emitted": 30, "latent_steps": 0}
+{"example_id": "gsm8k-valid-162", "prediction": "25", "raw": " <<10*5=50>> <<50/2=25>> ### 25", "gold": "7", "correct": false, "tokens_emitted": 16, "latent_steps": 0}
+{"example_id": "gsm8k-valid-163", "prediction": "120", "raw": " <<20+10=30>> <<30*4=120>> ### 120", "gold": "60", "correct": false, "tokens_emitted": 16, "latent_steps": 0}
+{"example_id": "gsm8k-valid-164", "prediction": "13", "raw": " <<70/3=23.33>> <<23.33-6=17.33>> <<23.33+17.33=46.66>> <<46.66*(30/100)=13.32>> ### 13", "gold": "34", "correct": false, "tokens_emitted": 49, "latent_steps": 0}
+{"example_id": "gsm8k-valid-165", "prediction": "4", "raw": " <<8/3=2.67>> <<2*2=4>> <<3*2=6>> <<6/3=2>> <<2+4=6>> <<6-2=4>> ### 4", "gold": "1", "correct": false, "tokens_emitted": 46, "latent_steps": 0}
+{"example_id": "gsm8k-valid-166", "prediction": "170", "raw": " <<3*50=150>> <<2*10=20>> <<150+20=170>> ### 170", "gold": "170", "correct": true, "tokens_emitted": 23, "latent_steps": 0}
+{"example_id": "gsm8k-valid-167", "prediction": "3360", "raw": " <<8*12=96>> <<96*5=480>> <<480*7=3360>> ### 3360", "gold": "3360", "correct": true, "tokens_emitted": 25, "latent_steps": 0}
+{"example_id": "gsm8k-valid-168", "prediction": "13345", "raw": " <<2*45=90>> <<3*10=30>> <<5*45=225>> <<90+30+225=345>> <<12000+345=13345>> ### 13345", "gold": "1860000", "correct": false, "tokens_emitted": 42, "latent_steps": 0}
+{"example_id": "gsm8k-valid-169", "prediction": "3.90", "raw": " <<10*0.25=2.50>> <<3*0.10=0.30>> <<4*0.05=0.20>> <<2.50+0.30+0.20=3.90>> ### 3.90", "gold": "5", "correct": false, "tokens_emitted": 54, "latent_steps": 0}
+{"example_id": "gsm8k-valid-170", "prediction": "240", "raw": " <<30+30=60>> <<4*60=240>> ### 240", "gold": "44", "correct": false, "tokens_emitted": 16, "latent_steps": 0}
+{"example_id": "gsm8k-valid-171", "prediction": "1920", "raw": " <<80*2/5=32>> <<80-32=48>> <<48*40=1920>> ### 1920", "gold": "1920", "correct": true, "tokens_emitted": 25, "latent_steps": 0}
+{"example_id": "gsm8k-valid-172", "prediction": "30", "raw": " <<3*8=24>> <<6+24=30>> ### 30", "gold": "36", "correct": false, "tokens_emitted": 16, "latent_steps": 0}
+{"example_id": "gsm8k-valid-173", "prediction": "6", "raw": " <<50+9+121=240>> <<1500-240=1340>> <<1340/220=5.9>> ### 6", "gold": "6", "correct": true, "tokens_emitted": 29, "latent_steps": 0}
+{"example_id": "gsm8k-valid-174", "prediction": "280", "raw": " <<20*2=40>> <<40*2=80>> <<80*2=160>> <<160*(1/4)=40>> <<40*3=120>> <<160+120=280>> ### 280", "gold": "140", "correct": false, "tokens_emitted": 47, "latent_steps": 0}
+{"example_id": "gsm8k-valid-175", "prediction": "0", "raw": " <<20/5=4>> <<4-3=1>> <<1/2*4=2>> <<2-2=0>> ### 0", "gold": "5", "correct": false, "tokens_emitted": 32, "latent_steps": 0}
+{"example_id": "gsm8k-valid-176", "prediction": "2.5", "raw": " <<30/2=15>> <<15/6=2.5>> ### 2.5", "gold": "10", "correct": false, "tokens_emitted": 20, "latent_steps": 0}
+{"example_id": "gsm8k-valid-177", "prediction": "6", "raw": " <<60/10=6>> ### 6", "gold": "50", "correct": false, "tokens_emitted": 9, "latent_steps": 0}
+{"example_id": "gsm8k-valid-178", "prediction": "1125.5", "raw": " <<50*5/100=2.5>> <<50-2.5=47.5>> <<47.5*25=1125.5>> ### 1125.5", "gold": "190", "correct": false, "tokens_emitted": 39, "latent_steps": 0}
+{"example_id": "gsm8k-valid-179", "prediction": "80", "raw": " <<20*6=120>> <<20*2=40>> <<40*2=80>> <<120+80=200>> <<200-120=80>> ### 80", "gold": "20", "correct": false, "tokens_emitted": 37, "latent_steps": 0}
+{"example_id": "gsm8k-valid-180", "prediction": "79", "raw": " <<15+3=18>> <<3*18=54>> <<54+3=57>> <<57+18=79>> ### 79", "gold": "66", "correct": false, "tokens_emitted": 30, "latent_steps": 0}
+{"example_id": "gsm8k-valid-181", "prediction": "63", "raw": " <<37-8=31>> <<31-15=16>> <<16+15=31>> <<37+5=42>> <<42+31=63>> ### 63", "gold": "17", "correct": false, "tokens_emitted": 37, "latent_steps": 0}
+{"example_id": "gsm8k-valid-182", "prediction": "2880", "raw": " <<1800*2/5=720>> <<4*720=2880>> ### 2880", "gold": "10080", "correct": false, "tokens_emitted": 20, "latent_steps": 0}
+{"example_id": "gsm8k-valid-183", "prediction": "43", "raw": " <<12*2=24>> <<12-5=7>> <<12+24+7=43>> ### 43", "gold": "29", "correct": false, "tokens_emitted": 25, "latent_steps": 0}
+{"example_id": "gsm8k-valid-184", "prediction": "2", "raw": " <<5+11+5=21>> <<21-19=2>> ### 2", "gold": "2", "correct": true, "tokens_emitted": 18, "latent_steps": 0}
+{"example_id": "gsm8k-valid-185", "prediction": "50", "raw": " <<2*7.75=15.50>> <<3*4=12.00>> <<1/4*10=2.50>> <<2*8=16>> <<15.50+12+2.50+16=50.00>> ### 50", "gold": "40", "correct": false, "tokens_emitted": 57, "latent_steps": 0}
+{"example_id": "gsm8k-valid-187", "prediction": "48", "raw": " <<40*20/100=8>> <<40+8=48>> ### 48", "gold": "48", "correct": true, "tokens_emitted": 18, "latent_steps": 0}
+{"example_id": "gsm8k-valid-188", "prediction": "2.33", "raw": " <<2+3=5>> <<2+5=7>> <<7/3=2.33>> ### 2.33", "gold": "3", "correct": false, "tokens_emitted": 27, "latent_steps": 0}
+{"example_id": "gsm8k-valid-189", "prediction": "22", "raw": " <<24/2=12>> <<12+10=22>> ### 22", "gold": "22", "correct": true, "tokens_emitted": 16, "latent_steps": 0}
+{"example_id": "gsm8k-valid-190", "prediction": "5", "raw": " <<30*7=210>> <<10*9=90>> <<210+90=300>> <<300/60=5>> ### 5", "gold": "5", "correct": true, "tokens_emitted": 30, "latent_steps": 0}
+{"example_id": "gsm8k-valid-191", "prediction": "60", "raw": " <<10*3=30>> <<30*2=60>> ### 60", "gold": "60", "correct": true, "tokens_emitted": 16, "latent_steps": 0}
+{"example_id": "gsm8k-valid-192", "prediction": "3000", "raw": " <<7000/7=10000>> <<10000*0.10=1000>> <<10000*0.20=2000>> <<1000+2000=3000>> ### 3000", "gold": "5,000", "correct": false, "tokens_emitted": 35, "latent_steps": 0}
+{"example_id": "gsm8k-valid-193", "prediction": "4040", "raw": " <<300*30=9000>> <<9000+1200=10800>> <<10800*.8=8640>> <<10800-8640=4040>> ### 4040", "gold": "300", "correct": false, "tokens_emitted": 39, "latent_steps": 0}
+{"example_id": "gsm8k-valid-194", "prediction": "5", "raw": " <<3+2+3=8>> <<40/8=5>> ### 5", "gold": "5", "correct": true, "tokens_emitted": 18, "latent_steps": 0}
+{"example_id": "gsm8k-valid-195", "prediction": "600", "raw": " <<12*0.5=6>> <<6*100=600>> ### 600", "gold": "45", "correct": false, "tokens_emitted": 18, "latent_steps": 0}
+{"example_id": "gsm8k-valid-196", "prediction": "50", "raw": " <<10*20=200>> <<200/4=50>> ### 50", "gold": "50", "correct": true, "tokens_emitted": 16, "latent_steps": 0}
+{"example_id": "gsm8k-valid-197", "prediction": "32.4", "raw": " <<60/100*54=32.4>> ### 32.4", "gold": "90", "correct": false, "tokens_emitted": 15, "latent_steps": 0}
+{"example_id": "gsm8k-valid-198", "prediction": "38.29", "raw": " <<30*10=300>> <<21*4=84>> <<300/2=150>> <<84*4=336>> <<150*2=300>> <<336+300=556>> <<556/14=38.2857142857144>> ### 38.29", "gold": "9900", "correct": false, "tokens_emitted": 60, "latent_steps": 0}
+{"example_id": "gsm8k-valid-199", "prediction": "38", "raw": " <<52/2=26>> <<52/4=13>> <<52-26-13=13>> <<26+13+1=38>> ### 38", "gold": "19", "correct": false, "tokens_emitted": 34, "latent_steps": 0}
+{"example_id": "gsm8k-valid-200", "prediction": "10", "raw": " <<60/3=20>> <<20/2=10>> ### 10", "gold": "30", "correct": false, "tokens_emitted": 16, "latent_steps": 0}
+{"example_id": "gsm8k-valid-201", "prediction": "144", "raw": " <<100*.2=20>> <<100+20=120>> <<120*.2=24>> <<120+24=144>> ### 144", "gold": "30,000", "correct": false, "tokens_emitted": 30, "latent_steps": 0}

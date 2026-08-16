@@ -1,0 +1,47 @@
+{
+  "run_id": "gsm8k-cot-seed0",
+  "data": {
+    "name": "gsm8k",
+    "train_size": 50000,
+    "eval_size": 200,
+    "eval_split": "valid",
+    "max_length": 256,
+    "seed": 0
+  },
+  "model": {
+    "base_model": "gpt2",
+    "arm": "cot",
+    "thoughts_per_step": 2,
+    "max_latent_steps": null,
+    "dtype": "float32",
+    "gradient_checkpointing": false,
+    "feedback_transform": "identity",
+    "detach_feedback": false
+  },
+  "train": {
+    "max_stage": 6,
+    "epochs_per_stage": 3,
+    "stage_mix_prob": 0.0,
+    "reset_optimizer_on_stage": true,
+    "pad_latent_to_max": true,
+    "batch_size": 64,
+    "grad_accum_steps": 1,
+    "length_bucketing": true,
+    "max_steps_per_stage": null,
+    "lr": 0.0001,
+    "weight_decay": 0.01,
+    "warmup_ratio": 0.03,
+    "max_grad_norm": 1.0,
+    "amp_dtype": "bfloat16",
+    "seed": 0,
+    "log_every": 20,
+    "eval_every_stage": true
+  },
+  "eval": {
+    "max_new_tokens": 64,
+    "batch_size": 64,
+    "seed": 0,
+    "k_sweep": true
+  },
+  "output_dir": "results"
+}

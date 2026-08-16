@@ -86,8 +86,53 @@ def datasets_in(runs: Sequence[dict]) -> list[str]:
 
 
 def by_arm(runs: Sequence[dict], dataset: str) -> dict[str, dict]:
-    found = {r["arm"]: r for r in runs if r["dataset"] == dataset}
-    return {arm: found[arm] for arm in ARM_ORDER if arm in found}
+    """One representative run per arm — the lowest seed, for stable figures."""
+    grouped = runs_by_arm(runs, dataset)
+    return {arm: group[0] for arm, group in grouped.items()}
+
+
+def runs_by_arm(runs: Sequence[dict], dataset: str) -> dict[str, list[dict]]:
+    """All seeds for each arm, in arm order, each list sorted by run_id."""
+    grouped: dict[str, list[dict]] = {}
+    for run in runs:
+        if run["dataset"] == dataset:
+            grouped.setdefault(run["arm"], []).append(run)
+    return {
+        arm: sorted(grouped[arm], key=lambda r: r["run_id"])
+        for arm in ARM_ORDER
+        if arm in grouped
+    }
+
+
+@dataclass(frozen=True)
+class Aggregate:
+    """A metric summarised over seeds.
+
+    Reported as mean with the observed min/max rather than a standard error:
+    with three seeds the spread *is* the honest uncertainty statement, and an
+    SE computed from three points invites more confidence than it earns.
+    """
+
+    mean: float
+    low: float
+    high: float
+    n: int
+
+    @property
+    def spread(self) -> float:
+        return self.high - self.low
+
+    def render(self, spec="{:.3f}") -> str:
+        if self.n == 1:
+            return spec.format(self.mean)
+        return f"{spec.format(self.mean)} ({spec.format(self.low)}–{spec.format(self.high)})"
+
+
+def aggregate(group: Sequence[dict], key: str) -> Aggregate:
+    values = [r["final"][key] for r in group if r["final"].get(key) is not None]
+    if not values:
+        return Aggregate(0.0, 0.0, 0.0, 0)
+    return Aggregate(sum(values) / len(values), min(values), max(values), len(values))
 
 
 # --------------------------------------------------------------------------
@@ -99,23 +144,21 @@ def _fmt(value, spec="{:.3f}") -> str:
 
 
 def comparison_table(runs: Sequence[dict], dataset: str) -> str:
-    rows = by_arm(runs, dataset)
-    if not rows:
+    grouped = runs_by_arm(runs, dataset)
+    if not grouped:
         return f"_no runs for {dataset}_\n"
 
     lines = [
-        f"| arm | accuracy | tokens emitted | latent steps | fwd passes | s/example |",
-        "| --- | ---: | ---: | ---: | ---: | ---: |",
+        "| arm | accuracy | tokens emitted | latent steps | fwd passes |",
+        "| --- | ---: | ---: | ---: | ---: |",
     ]
-    for arm, run in rows.items():
-        final = run["final"]
+    for arm, group in grouped.items():
         lines.append(
             f"| `{arm}` — {ARM_BLURB[arm]} "
-            f"| {_fmt(final['accuracy'])} "
-            f"| {_fmt(final['mean_tokens_emitted'], '{:.1f}')} "
-            f"| {_fmt(final['mean_latent_steps'], '{:.0f}')} "
-            f"| {_fmt(final['mean_forward_passes'], '{:.1f}')} "
-            f"| {_fmt(final['seconds_per_example'], '{:.3f}')} |"
+            f"| {aggregate(group, 'accuracy').render()} "
+            f"| {aggregate(group, 'mean_tokens_emitted').render('{:.1f}')} "
+            f"| {aggregate(group, 'mean_latent_steps').render('{:.0f}')} "
+            f"| {aggregate(group, 'mean_forward_passes').render('{:.1f}')} |"
         )
     return "\n".join(lines) + "\n"
 
@@ -193,27 +236,35 @@ def figure_accuracy(runs: Sequence[dict], path: Path, theme: Theme) -> None:
     names = datasets_in(runs)
     fig, axes = _new_figure(theme, len(names))
     for ax, dataset in zip(axes, names):
-        rows = by_arm(runs, dataset)
-        arms = list(rows)
-        values = [rows[a]["final"]["accuracy"] for a in arms]
+        grouped = runs_by_arm(runs, dataset)
+        arms = list(grouped)
+        stats = [aggregate(grouped[a], "accuracy") for a in arms]
+        values = [s.mean for s in stats]
+        # Asymmetric whiskers spanning the observed seed range. Drawn only
+        # when there is more than one seed, so a single-seed chart does not
+        # imply a precision it does not have.
+        errors = [[s.mean - s.low for s in stats], [s.high - s.mean for s in stats]]
+        multi = any(s.n > 1 for s in stats)
+
         bars = ax.barh(
-            range(len(arms)),
-            values,
-            color=[arm_colour(a, theme) for a in arms],
-            height=0.6,
+            range(len(arms)), values,
+            color=[arm_colour(a, theme) for a in arms], height=0.6,
+            xerr=errors if multi else None,
+            error_kw={"ecolor": theme.ink, "elinewidth": 1.5, "capsize": 4},
         )
         ax.set_yticks(range(len(arms)), arms, color=theme.secondary)
         ax.invert_yaxis()
-        ax.set_xlim(0, max(values + [0.1]) * 1.25)
+        ax.set_xlim(0, max([s.high for s in stats] + [0.1]) * 1.3)
         ax.grid(axis="y", color=theme.surface)
-        for bar, value in zip(bars, values):
+        for bar, stat in zip(bars, stats):
             ax.text(
-                bar.get_width() + max(values) * 0.02,
+                stat.high + max(values) * 0.04,
                 bar.get_y() + bar.get_height() / 2,
-                f"{value:.1%}",
+                f"{stat.mean:.1%}",
                 va="center", fontsize=9, color=theme.ink,
             )
-        _style(ax, theme, xlabel="exact-match accuracy", title=dataset)
+        title = dataset if not multi else f"{dataset}  ({stats[0].n} seeds)"
+        _style(ax, theme, xlabel="exact-match accuracy", title=title)
     _save(fig, path)
 
 
@@ -222,17 +273,25 @@ def figure_tradeoff(runs: Sequence[dict], path: Path, theme: Theme) -> None:
     names = datasets_in(runs)
     fig, axes = _new_figure(theme, len(names))
     for ax, dataset in zip(axes, names):
+        grouped = runs_by_arm(runs, dataset)
         rows = by_arm(runs, dataset)
-        for arm, run in rows.items():
-            final = run["final"]
+        for arm, group in grouped.items():
+            acc = aggregate(group, "accuracy")
+            tok = aggregate(group, "mean_tokens_emitted")
+            if acc.n > 1:
+                ax.errorbar(
+                    tok.mean, acc.mean,
+                    yerr=[[acc.mean - acc.low], [acc.high - acc.mean]],
+                    ecolor=theme.muted, elinewidth=1.5, capsize=4,
+                    fmt="none", zorder=2,
+                )
             ax.scatter(
-                final["mean_tokens_emitted"], final["accuracy"],
+                tok.mean, acc.mean,
                 s=90, color=arm_colour(arm, theme), zorder=3,
                 edgecolors=theme.surface, linewidths=2,
             )
             ax.annotate(
-                arm,
-                (final["mean_tokens_emitted"], final["accuracy"]),
+                arm, (tok.mean, acc.mean),
                 textcoords="offset points", xytext=(9, 4),
                 fontsize=9, color=theme.ink,
             )
@@ -248,7 +307,7 @@ def figure_tradeoff(runs: Sequence[dict], path: Path, theme: Theme) -> None:
         # and would otherwise be clipped by the axes edge.
         widest = max(
             (r["final"]["mean_tokens_emitted"] for r in rows.values()), default=1.0
-        )
+        )  # rows is the per-arm representative; token counts barely vary by seed
         ax.set_xlim(0, widest * 1.25)
     _save(fig, path)
 
@@ -360,8 +419,7 @@ def build_report(results_dir: str | Path, out_path: str | Path,
         f"Base model: `{runs[0]['base_model']}`. "
         f"{len(runs)} run{'s' if len(runs) != 1 else ''} across "
         f"{len(datasets_in(runs))} dataset"
-        f"{'s' if len(datasets_in(runs)) != 1 else ''}. "
-        f"Evaluated on {runs[0]['final']['n']} held-out examples per arm.",
+        f"{'s' if len(datasets_in(runs)) != 1 else ''}.",
         "",
         "| arm | what it emits before the answer |",
         "| --- | --- |",
@@ -371,7 +429,16 @@ def build_report(results_dir: str | Path, out_path: str | Path,
     parts.append("")
 
     for dataset in datasets_in(runs):
-        parts += [f"## {dataset}", "", comparison_table(runs, dataset), ""]
+        # Sample size belongs here, not in the header: the two datasets have
+        # different held-out splits (494 vs 300).
+        sizes = {r["final"]["n"] for r in runs if r["dataset"] == dataset}
+        seeds = sorted({r["run_id"].rsplit("seed", 1)[-1] for r in runs
+                        if r["dataset"] == dataset})
+        note = f"{'/'.join(str(s) for s in sorted(sizes))} held-out examples"
+        if len(seeds) > 1:
+            note += f"; {len(seeds)} seeds, mean ± range"
+        parts += [f"## {dataset}", "", f"_{note}._", "",
+                  comparison_table(runs, dataset), ""]
         sweep = k_sweep_table(runs, dataset)
         if sweep:
             parts += ["<details><summary>K sweep</summary>", "", sweep,

@@ -1,0 +1,274 @@
+{
+  "run_id": "prosqa-coconut-seed0",
+  "arm": "coconut",
+  "dataset": "prosqa",
+  "base_model": "gpt2",
+  "n_train": 17886,
+  "n_eval": 200,
+  "train_seconds": 6120.723576068878,
+  "final": {
+    "n": 200,
+    "accuracy": 0.915,
+    "mean_tokens_emitted": 8.215,
+    "mean_latent_steps": 6.0,
+    "mean_forward_passes": 17.52,
+    "seconds_per_example": 0.016245728181675075,
+    "truncated_fraction": 0.0,
+    "wrong_branch_fraction": 0.085
+  },
+  "per_stage": [
+    {
+      "stage": 0,
+      "n": 200,
+      "accuracy": 0.725,
+      "mean_tokens_emitted": 47.61,
+      "mean_latent_steps": 0.0,
+      "mean_forward_passes": 63.92,
+      "seconds_per_example": 0.03959213987924159,
+      "truncated_fraction": 0.07,
+      "wrong_branch_fraction": 0.085
+    },
+    {
+      "stage": 1,
+      "n": 200,
+      "accuracy": 0.795,
+      "mean_tokens_emitted": 40.675,
+      "mean_latent_steps": 1.0,
+      "mean_forward_passes": 67.0,
+      "seconds_per_example": 0.0411699335090816,
+      "truncated_fraction": 0.055,
+      "wrong_branch_fraction": 0.06
+    },
+    {
+      "stage": 2,
+      "n": 200,
+      "accuracy": 0.835,
+      "mean_tokens_emitted": 27.305,
+      "mean_latent_steps": 2.0,
+      "mean_forward_passes": 62.4,
+      "seconds_per_example": 0.03885008713230491,
+      "truncated_fraction": 0.015,
+      "wrong_branch_fraction": 0.03
+    },
+    {
+      "stage": 3,
+      "n": 200,
+      "accuracy": 0.895,
+      "mean_tokens_emitted": 17.175,
+      "mean_latent_steps": 3.0,
+      "mean_forward_passes": 51.6,
+      "seconds_per_example": 0.033146364828571674,
+      "truncated_fraction": 0.0,
+      "wrong_branch_fraction": 0.065
+    },
+    {
+      "stage": 4,
+      "n": 200,
+      "accuracy": 0.855,
+      "mean_tokens_emitted": 9.295,
+      "mean_latent_steps": 4.0,
+      "mean_forward_passes": 25.36,
+      "seconds_per_example": 0.020213982602581382,
+      "truncated_fraction": 0.0,
+      "wrong_branch_fraction": 0.145
+    },
+    {
+      "stage": 5,
+      "n": 200,
+      "accuracy": 0.915,
+      "mean_tokens_emitted": 8.31,
+      "mean_latent_steps": 5.0,
+      "mean_forward_passes": 19.72,
+      "seconds_per_example": 0.017435931293293835,
+      "truncated_fraction": 0.0,
+      "wrong_branch_fraction": 0.085
+    },
+    {
+      "stage": 6,
+      "n": 200,
+      "accuracy": 0.915,
+      "mean_tokens_emitted": 8.215,
+      "mean_latent_steps": 6.0,
+      "mean_forward_passes": 17.52,
+      "seconds_per_example": 0.016223472319543363,
+      "truncated_fraction": 0.0,
+      "wrong_branch_fraction": 0.085
+    }
+  ],
+  "k_sweep": [
+    {
+      "stage": 0,
+      "k": 0,
+      "n": 200,
+      "accuracy": 0.905,
+      "mean_tokens_emitted": 8.225,
+      "mean_latent_steps": 0.0,
+      "mean_forward_passes": 10.52,
+      "seconds_per_example": 0.01302282378077507,
+      "truncated_fraction": 0.0,
+      "wrong_branch_fraction": 0.095
+    },
+    {
+      "stage": 1,
+      "k": 1,
+      "n": 200,
+      "accuracy": 0.905,
+      "mean_tokens_emitted": 8.22,
+      "mean_latent_steps": 1.0,
+      "mean_forward_passes": 12.52,
+      "seconds_per_example": 0.014003314478322863,
+      "truncated_fraction": 0.0,
+      "wrong_branch_fraction": 0.095
+    },
+    {
+      "stage": 2,
+      "k": 2,
+      "n": 200,
+      "accuracy": 0.905,
+      "mean_tokens_emitted": 8.22,
+      "mean_latent_steps": 2.0,
+      "mean_forward_passes": 13.52,
+      "seconds_per_example": 0.01466151469387114,
+      "truncated_fraction": 0.0,
+      "wrong_branch_fraction": 0.095
+    },
+    {
+      "stage": 3,
+      "k": 3,
+      "n": 200,
+      "accuracy": 0.91,
+      "mean_tokens_emitted": 8.215,
+      "mean_latent_steps": 3.0,
+      "mean_forward_passes": 14.52,
+      "seconds_per_example": 0.014919408755376935,
+      "truncated_fraction": 0.0,
+      "wrong_branch_fraction": 0.09
+    },
+    {
+      "stage": 4,
+      "k": 4,
+      "n": 200,
+      "accuracy": 0.91,
+      "mean_tokens_emitted": 8.215,
+      "mean_latent_steps": 4.0,
+      "mean_forward_passes": 15.52,
+      "seconds_per_example": 0.015368416272103787,
+      "truncated_fraction": 0.0,
+      "wrong_branch_fraction": 0.09
+    },
+    {
+      "stage": 5,
+      "k": 5,
+      "n": 200,
+      "accuracy": 0.915,
+      "mean_tokens_emitted": 8.215,
+      "mean_latent_steps": 5.0,
+      "mean_forward_passes": 16.52,
+      "seconds_per_example": 0.015883009498938918,
+      "truncated_fraction": 0.0,
+      "wrong_branch_fraction": 0.085
+    },
+    {
+      "stage": 6,
+      "k": 6,
+      "n": 200,
+      "accuracy": 0.915,
+      "mean_tokens_emitted": 8.215,
+      "mean_latent_steps": 6.0,
+      "mean_forward_passes": 17.52,
+      "seconds_per_example": 0.0163162505812943,
+      "truncated_fraction": 0.0,
+      "wrong_branch_fraction": 0.085
+    }
+  ],
+  "train_report": {
+    "stages": [
+      {
+        "stage": 0,
+        "train_loss": 0.07015625375823369,
+        "eval_loss": 0.04070731997489929,
+        "seconds": 685.1278691291809,
+        "steps": 3354,
+        "extra": {
+          "accuracy": 0.725,
+          "mean_tokens_emitted": 47.61
+        }
+      },
+      {
+        "stage": 1,
+        "train_loss": 0.05546201559113528,
+        "eval_loss": 0.04278126507997513,
+        "seconds": 779.8766670227051,
+        "steps": 3354,
+        "extra": {
+          "accuracy": 0.795,
+          "mean_tokens_emitted": 40.675
+        }
+      },
+      {
+        "stage": 2,
+        "train_loss": 0.06129689280001461,
+        "eval_loss": 0.055945476442575456,
+        "seconds": 823.9407382011414,
+        "steps": 3354,
+        "extra": {
+          "accuracy": 0.835,
+          "mean_tokens_emitted": 27.305
+        }
+      },
+      {
+        "stage": 3,
+        "train_loss": 0.09408588661852786,
+        "eval_loss": 0.07253083258867264,
+        "seconds": 870.222090959549,
+        "steps": 3354,
+        "extra": {
+          "accuracy": 0.895,
+          "mean_tokens_emitted": 17.175
+        }
+      },
+      {
+        "stage": 4,
+        "train_loss": 0.07106923188702645,
+        "eval_loss": 0.07152771547436715,
+        "seconds": 919.628425359726,
+        "steps": 3354,
+        "extra": {
+          "accuracy": 0.855,
+          "mean_tokens_emitted": 9.295
+        }
+      },
+      {
+        "stage": 5,
+        "train_loss": 0.03388089017375952,
+        "eval_loss": 0.02696574177592993,
+        "seconds": 968.1211524009705,
+        "steps": 3354,
+        "extra": {
+          "accuracy": 0.915,
+          "mean_tokens_emitted": 8.31
+        }
+      },
+      {
+        "stage": 6,
+        "train_loss": 0.018527674000990067,
+        "eval_loss": 0.031120273182168603,
+        "seconds": 1031.6437470912933,
+        "steps": 3354,
+        "extra": {
+          "accuracy": 0.915,
+          "mean_tokens_emitted": 8.215
+        }
+      }
+    ],
+    "total_seconds": 6120.71955537796,
+    "total_steps": 23478
+  },
+  "environment": {
+    "torch": "2.5.1+cu121",
+    "cuda": "12.1",
+    "device_name": "NVIDIA A40",
+    "python": "3.11.12",
+    "host": "nedc_012.cluster"
+  }
+}

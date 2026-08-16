@@ -14,6 +14,10 @@ cd "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 TRAIN_SIZE=50000     # reduced by default; --full uses everything
 EPOCHS=3
 EVAL_SIZE=494        # all of GSM8k-Aug valid; ProsQA valid is 300
+# Must exceed the longest chain any arm needs to write. At 64, CoT on ProsQA
+# was truncated on 13/200 examples, which depressed its accuracy and made the
+# headline comparison unreadable. The latent arms emit <10 tokens regardless.
+MAX_NEW_TOKENS=128
 DRY_RUN=0
 SEED=0
 
@@ -25,6 +29,7 @@ while [[ $# -gt 0 ]]; do
     --epochs)   EPOCHS="$2"; shift 2 ;;
     --train-size) TRAIN_SIZE="$2"; shift 2 ;;
     --eval-size)  EVAL_SIZE="$2"; shift 2 ;;
+    --max-new-tokens) MAX_NEW_TOKENS="$2"; shift 2 ;;
     *) echo "unknown flag: $1" >&2; exit 2 ;;
   esac
 done
@@ -46,7 +51,7 @@ for dataset in gsm8k prosqa; do
       --run-id "${dataset}-${arm}-seed${SEED}"
       --epochs-per-stage "$EPOCHS"
       --batch-size "$BATCH" --eval-batch-size "$EVAL_BATCH"
-      --eval-size "$EVAL_SIZE"
+      --eval-size "$EVAL_SIZE" --max-new-tokens "$MAX_NEW_TOKENS"
       --seed "$SEED" --k-sweep
       # Without a checkpoint the only way to re-score a run -- on a bigger
       # eval set, or on test rather than valid -- is to train it again.
