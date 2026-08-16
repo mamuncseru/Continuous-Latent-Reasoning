@@ -311,3 +311,8 @@ class CurriculumTrainer:
         torch.save(self.model.state_dict(), directory / "model.pt")
         self.tokenizer.save_pretrained(directory)
         self.cfg.save(directory / "config.json")
+        # The architecture, not just the base model's *name*. Rebuilding from
+        # the name alone is wrong whenever the run did not use the stock
+        # architecture -- a resized vocabulary, or the miniature models the
+        # demo and tests train -- and the weights then refuse to load.
+        self.model.base.config.to_json_file(directory / "model_config.json")
