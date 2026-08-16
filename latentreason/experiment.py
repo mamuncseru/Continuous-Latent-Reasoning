@@ -9,18 +9,15 @@ from __future__ import annotations
 
 import json
 import platform
-import random
 import time
-from dataclasses import asdict
 from pathlib import Path
-from typing import Sequence
 
 import torch
 
 from .config import ExperimentConfig
 from .curriculum import eval_latent_steps, stage_schedule
 from .data import ReasoningExample, load_dataset, synthetic_arithmetic, synthetic_graph
-from .evaluate import EvalReport, evaluate
+from .evaluate import evaluate
 from .models import build_model, build_tiny_model, build_tokenizer
 from .train import CurriculumTrainer, set_seed
 

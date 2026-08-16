@@ -1,159 +1,154 @@
 # Where continuous-latent reasoning helps, and where it hurts
 
-> **Status: provisional.** Numbers below are seed 0 (round 2). A three-seed
-> replication is running; the comparisons flagged *unresolved* are exactly the
-> ones it exists to settle. Everything marked *robust* rests on gaps far larger
-> than the measured run-to-run variance.
+GPT-2 (124M). 50,000 GSM8k-Aug training examples / all 17,886 ProsQA. Every arm
+gets an identical epoch budget, identical hyperparameters and the same code
+path — the only difference is what occupies the reasoning slots.
 
-Base model GPT-2 (124M). 50,000 GSM8k-Aug training examples / all 17,886 ProsQA.
-Every arm gets an identical epoch budget, identical hyperparameters, and the
-same code path — the only difference is what occupies the reasoning slots.
+**3 seeds per cell**, scored on the held-out **test** splits (GSM8k 1301,
+ProsQA 500). Ranges below are the observed min–max across seeds; they are the
+honest uncertainty statement, and they matter, because the run-to-run spread in
+these experiments is comparable to some of the effects people want to read.
 
 ## The one-line answer
 
 Latent reasoning helps when the task's difficulty is **search**, and hurts when
-it is **calculation**. It is not a general-purpose replacement for chain-of-
-thought; it is a different trade, and which side you land on is decided by the
-problem, not by the method.
+it is **calculation**. It is not a general replacement for chain-of-thought; it
+is a different trade, and the problem decides which side you land on.
 
 ## The headline numbers
 
-**GSM8k-Aug** (n=494) — arithmetic word problems
+**GSM8k-Aug** (n=1301) — arithmetic word problems
 
-| arm | accuracy | 95% CI | tokens emitted |
-| --- | ---: | --- | ---: |
-| `cot` | **0.243** | 0.207–0.283 | 27.8 |
-| `coconut` | 0.089 | 0.067–0.117 | 2.3 |
-| `pause` | 0.059 | 0.041–0.083 | 2.3 |
-| `nocot` | 0.055 | 0.038–0.078 | 2.3 |
+| arm | accuracy (mean, range) | tokens emitted | fwd passes |
+| --- | ---: | ---: | ---: |
+| `cot` | **0.216** (0.212–0.220) | 27.6 | 66.1 |
+| `coconut` | 0.087 (0.081–0.091) | 2.3 | 18.3 |
+| `pause` | 0.075 (0.069–0.084) | 2.3 | 5.3 |
+| `nocot` | 0.059 (0.051–0.066) | 2.3 | 5.2 |
 
-**ProsQA** (n=300) — multi-hop entailment with distractors
+**ProsQA** (n=500) — multi-hop entailment with distractors
 
-| arm | accuracy | 95% CI | tokens emitted |
-| --- | ---: | --- | ---: |
-| `pause` | **0.940** | 0.907–0.962 | 8.2 |
-| `coconut` | 0.910 | 0.872–0.937 | 8.2 |
-| `cot` | 0.817 | 0.769–0.856 | 45.7 |
-| `nocot` | 0.780 | 0.730–0.823 | 8.3 |
+| arm | accuracy (mean, range) | tokens emitted | fwd passes |
+| --- | ---: | ---: | ---: |
+| `pause` | **0.917** (0.910–0.926) | 8.2 | 10.4 |
+| `coconut` | 0.906 (0.874–0.930) | 8.2 | 17.4 |
+| `cot` | 0.803 (0.788–0.814) | 48.0 | 108.0 |
+| `nocot` | 0.764 (0.760–0.768) | 8.2 | 10.4 |
 
-CoT wins arithmetic by 2.7×. The latent arms win search by 9–12 points **while
-emitting 5.6× fewer tokens**.
+CoT wins arithmetic by 2.5×. On search the latent arms beat it by ~10 points
+**while emitting 5.9× fewer tokens and using 6–10× less compute** — the rare
+case where nothing is being traded away.
 
 ## Why: the depth breakdown
 
-Aggregate accuracy hides the mechanism. Split by how many reasoning steps a
-problem actually needs:
+The aggregate hides the mechanism. Split by how many reasoning steps a problem
+actually needs (3 seeds pooled):
 
 **ProsQA, accuracy by hop count**
 
-| arm | 3 hops (n=124) | 4 hops (n=133) | 5 hops (n=36) |
-| --- | ---: | ---: | ---: |
-| `cot` | 0.94 | 0.77 | **0.58** |
-| `coconut` | 0.90 | 0.92 | **0.92** |
-| `pause` | 0.93 | 0.95 | 0.92 |
-| `nocot` | 0.80 | 0.77 | 0.81 |
+| arm | 3 hops | 4 hops | 5 hops | Δ(5−3) |
+| --- | ---: | ---: | ---: | ---: |
+| `cot` | 0.901 | 0.790 | **0.614** | **−0.287** |
+| `coconut` | 0.875 | 0.919 | **0.947** | **+0.072** |
+| `pause` | 0.909 | 0.914 | 0.932 | +0.023 |
+| `nocot` | 0.752 | 0.774 | 0.763 | +0.011 |
 
-**CoT is the best arm at three hops and the worst at five.** It does not
-degrade gracefully — it falls 36 points across two extra hops while the latent
-arms stay flat.
+**At three hops chain-of-thought is the joint-best arm. At five it is the worst
+by thirty points.** It does not degrade gracefully — it falls off a cliff while
+the latent arms mildly *improve*.
 
-This is the mechanism the method predicts. Writing a chain in tokens forces the
-model to *commit* at every step: it must name one concept, and an argmax at hop
+This is the mechanism the method predicts. Writing a chain in tokens forces a
+commitment at every step: the model must name one concept, and an argmax at hop
 two cannot be revisited at hop four. A continuous thought is not forced to
-commit — it can carry weight on several candidate paths at once and let the
-later steps disambiguate. When the task has distractor branches, that is
-precisely the property that matters, and its value grows with depth.
+commit — it can carry weight across several candidate paths and let later steps
+disambiguate. With distractor branches in the graph, that is exactly the
+property that matters, and its value grows with depth.
 
 **GSM8k-Aug, accuracy by chain length**
 
 | arm | 1 step | 2 steps | 3 steps | 4 steps | 5 steps |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| `cot` | 0.35 | **0.45** | 0.21 | 0.08 | 0.06 |
-| `coconut` | 0.15 | 0.13 | 0.08 | 0.08 | 0.02 |
-| `pause` | 0.04 | 0.10 | 0.07 | 0.01 | 0.04 |
-| `nocot` | 0.08 | 0.08 | 0.06 | 0.03 | 0.04 |
+| `cot` | 0.231 | **0.373** | 0.223 | 0.134 | 0.080 |
+| `coconut` | 0.077 | 0.153 | 0.069 | 0.054 | 0.068 |
+| `pause` | 0.087 | 0.142 | 0.058 | 0.041 | 0.051 |
+| `nocot` | 0.056 | 0.103 | 0.056 | 0.034 | 0.036 |
 
-The inverse. CoT's advantage is concentrated where the chain is short enough
-for a 124M model to get every arithmetic step right, and it is enormous there
-(0.45 vs 0.13 at two steps). Past four steps every arm collapses to near the
-floor — the model has run out of capacity, not out of reasoning format.
+The inverse: CoT leads at *every* depth, by the widest margin where a 124M
+model can actually complete the arithmetic. Nothing here rewards holding
+several candidates — `<<600*30/100=180>>` has exactly one right answer, and a
+superposition over plausible numbers is worth nothing.
 
-Arithmetic gives no credit for holding several candidates. `<<600*30/100=180>>`
-has exactly one right answer, and a superposition over plausible-looking
-numbers is worth nothing.
+Every arm emits a well-formed number; the failure is never formatting, it is
+arithmetic. Median relative error among coconut's wrong answers is 0.53 and
+only 4% land within 10% of the target, so these are not near-misses.
 
-Every arm emits a well-formed number — the failure is never formatting, it is
-arithmetic. Median relative error among wrong answers is 0.53 for coconut and
-0.70 for cot, and only 4% of coconut's errors land within 10% of the target, so
-these are not near-misses.
-
-One tempting over-reading, checked and discarded: about 8% of coconut's numeric
+*(One tempting over-reading, checked and discarded: ~8% of coconut's numeric
 errors are off by exactly 2× or 0.5×, which looks like a model tracking the
-problem's structure and dropping a single operation. But `pause` (7.6%) and
-`nocot` (6.7%) show the same rate, and neither does any reasoning worth the
-name. Doubling and halving slips are a property of this data, not evidence
-about the latent chain.
+structure and dropping one operation. But `pause` shows 7.6% and `nocot` 6.7%,
+and neither does any reasoning worth the name. Doubling slips are a property of
+this data, not evidence about the latent chain.)*
 
-## Does the thought have to be continuous?
+## Does the thought have to be *continuous*?
 
-This is the question the `pause` arm exists to answer, and the honest report is
-that **these runs do not settle it — and on ProsQA the filler-token control
-actually won.**
+This is what the `pause` arm — same slots, same curriculum, but a learned
+constant instead of a fed-back hidden state — exists to answer. **Mostly, no.**
 
-Three pieces of evidence, pointing in different directions:
+| dataset | coconut − pause, per seed | mean |
+| --- | --- | ---: |
+| GSM8k | +0.007, +0.008, +0.022 | **+0.012** (3/3 seeds) |
+| ProsQA | +0.004, +0.016, −0.052 | −0.011 (2/3 seeds) |
 
-**1. On GSM8k the continuous state clearly carries something.** The K sweep,
-same trained model, varying only how many thoughts it takes at inference:
+On **GSM8k** continuous feedback gives a small but directionally consistent
+edge: coconut wins all three seeds, by 1.2 points on average. The K sweep
+corroborates it — same trained model, varying only K at inference:
 
 | K | 0 | 2 | 4 | 6 | 8 | 12 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | `coconut` | 0.055 | 0.073 | **0.091** | 0.085 | 0.087 | 0.089 |
-| `pause` | 0.051 | 0.067 | 0.077 | 0.067 | 0.057 | **0.059** |
+| `pause` | 0.051 | 0.067 | 0.077 | 0.067 | 0.057 | 0.059 |
 
-Coconut climbs and holds; pause peaks at K=4 and then *decays*. Extra filler
-positions eventually hurt, extra continuous thoughts do not. Something is being
-computed and carried across the latent chain that a learned constant is not.
+Coconut climbs and holds; pause peaks at K=4 then *decays*. Extra filler
+positions eventually hurt; extra continuous thoughts do not. Something is being
+computed and carried across the chain that a learned constant is not.
 
-**2. On ProsQA the thoughts barely matter at inference.** Same sweep:
-coconut goes 0.905 at K=0 to 0.915 at K=6 — about one point. The trained model
-answers nearly as well with *no latent phase at all*. Whatever the curriculum
-taught it, it is mostly resident in the question-encoding pass, not in the
-thoughts taken afterwards.
+On **ProsQA** there is no reliable difference — the seeds straddle zero, and
+one seed swings 5 points. And the thoughts barely matter at inference there:
+coconut scores 0.905 at K=0 and 0.915 at K=6. The trained model answers nearly
+as well with *no latent phase at all*.
 
-**3. The coconut/pause gap is inside the noise.** Two runs of the identical
-config and seed differed by 6.0 points on `prosqa-pause` and 3.5 on
-`gsm8k-coconut` — float non-associativity in the backward pass, amplified by
-long sequences and the multi-pass loop. Several arms reproduced bit-identically
-(`gsm8k-cot`, `nocot`, `pause`: Δ0.000), so this is not sloppiness in the
-harness; it is a real property of these runs. A 3-point difference between arms
-means nothing against a 6-point run-to-run swing.
+**The honest conclusion: the large effect is the training regime — reserving
+reasoning slots and internalising the chain through a curriculum — not the
+continuous feedback specifically.** Continuous thoughts add a small, consistent
+increment on arithmetic and nothing measurable on search. On ProsQA the filler
+control is strictly better value, matching coconut's accuracy at 60% of its
+forward passes.
 
-The defensible reading today: **most of the ProsQA win comes from the training
-regime — reserving reasoning slots and internalising the chain through a
-curriculum — rather than specifically from feeding back a hidden state.** The
-continuous state adds something measurable on GSM8k (where the K sweep
-separates cleanly) and something within noise on ProsQA.
+That is a weaker claim than "Coconut wins," and it is what these runs support.
 
-## What this costs
+## What it costs
 
-Continuous thoughts are silent, not free. K thoughts are K+1 *sequential*
-forward passes, and they cannot be batched along the sequence the way tokens
-can. Per example on ProsQA: coconut spends 17.5 forward passes to cot's 63.9,
-so it is still well ahead — but the pause arm reaches the same accuracy in
-10.4, because filler tokens need no feedback and train in a single bulk pass.
+Continuous thoughts are silent, not free. K thoughts are K+1 **sequential**
+forward passes that cannot be batched along the sequence the way tokens can.
+Per ProsQA example: cot 108.0 passes, coconut 17.4, pause 10.4. Coconut is far
+cheaper than writing the chain out, and consistently dearer than filler.
 
-If tokens emitted is what you are optimising (latency to first answer, context
-budget, API cost), the latent arms are a 5.6× win on ProsQA at *better*
-accuracy. If total compute is what you are optimising, the pause control is the
-cheaper way to buy most of the same benefit.
+If you are optimising **tokens emitted** — latency to answer, context budget,
+API cost — the latent arms are a 5.9× win on search at better accuracy. If you
+are optimising **total compute**, the pause control buys most of the same
+benefit for less.
 
-## Caveats worth stating
+## Caveats
 
-- **One base model, 124M.** Everything here may change with scale; the
-  capacity ceiling is visible in the GSM8k depth table.
-- **Reduced training set.** 50k of GSM8k-Aug's 385k. Absolute accuracies are
-  below the published Coconut figures, which train on all of it.
-- **ProsQA is a two-way choice**, so 0.50 is chance and the interesting range
-  is compressed.
-- **Greedy decoding only.** No sampling, no self-consistency — which is a
-  format that specifically favours chain-of-thought and is not tested here.
+- **One base model, 124M.** The GSM8k depth table shows a visible capacity
+  ceiling; all of this may change with scale.
+- **50k of GSM8k-Aug's 385k** training examples, so absolute accuracies sit
+  below the published Coconut figures.
+- **ProsQA is a two-way choice**, so 0.50 is chance and the useful range is
+  compressed.
+- **Greedy decoding only.** No sampling and no self-consistency — a setting
+  that specifically favours chain-of-thought and is not tested here.
+- **Run-to-run variance is real.** Two runs of an identical config and seed
+  differed by up to 6 points on ProsQA (float non-associativity in the backward
+  pass, amplified by long sequences and the multi-pass loop). Several arms
+  reproduce bit-identically, so this is a property of these runs, not a harness
+  bug. Any single-seed difference under ~5 points on ProsQA is noise.

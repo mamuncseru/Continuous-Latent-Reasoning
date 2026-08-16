@@ -91,12 +91,28 @@ the schedule allows.
 - [x] **Phase 6 — Experiment harness.** Config-driven runs, the
   arm × dataset matrix, a K sweep, SLURM submission scripts, results
   persisted under `results/<run_id>/`.
-- [ ] **Phase 7 — Training runs on A40.** Execute the matrix for real on the
-  `gpu` partition and collect the numbers.
-- [ ] **Phase 8 — Analysis, report, docs.** Accuracy-vs-tokens tradeoff
-  plots, per-category error analysis, the written **training/adaptation
-  procedure**, and the **where latent reasoning helps vs. hurts** conclusion,
-  grounded in this repo's measurements.
+- [x] **Phase 7 — Training runs on A40.** 24 runs: 4 arms x 2 datasets x 3
+  seeds, on the `gpu` partition. Re-scored on the held-out test splits from
+  saved checkpoints (GSM8k 1301, ProsQA 500).
+- [x] **Phase 8 — Analysis, report, docs.** Accuracy-vs-tokens tradeoff,
+  accuracy-by-reasoning-depth, K sweep and curriculum figures (light + dark);
+  error analysis; the written [training/adaptation procedure](docs/adaptation-procedure.md)
+  and the [helps-vs-hurts findings](docs/findings.md), grounded in this repo's
+  measurements.
+
+## Result
+
+Latent reasoning **helps on search and hurts on calculation**. On ProsQA it
+beats chain-of-thought by ~10 points while emitting 5.9x fewer tokens; on
+GSM8k-Aug chain-of-thought is 2.5x better. The mechanism shows in the depth
+breakdown: across 3->5 hops CoT falls 0.901 -> 0.614 while latent reasoning
+rises 0.875 -> 0.947.
+
+The pause-token control qualifies the story: filler tokens in the same slots
+match latent reasoning on ProsQA at 60% of the compute, so most of the search
+win belongs to the **training regime** (reserved slots + curriculum), not to
+continuous feedback. Continuous feedback contributes a small, consistent edge
+on arithmetic only (+1.2 points, 3/3 seeds).
 
 ## Reference
 

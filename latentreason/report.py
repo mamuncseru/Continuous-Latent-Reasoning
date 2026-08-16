@@ -21,7 +21,7 @@ import argparse
 import json
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Iterable, Sequence
+from typing import Sequence
 
 ARM_ORDER = ("cot", "nocot", "coconut", "pause")
 ARM_BLURB = {
@@ -150,8 +150,14 @@ class Aggregate:
         return f"{spec.format(self.mean)} ({spec.format(self.low)}–{spec.format(self.high)})"
 
 
-def aggregate(group: Sequence[dict], key: str) -> Aggregate:
-    values = [r["final"][key] for r in group if r["final"].get(key) is not None]
+def aggregate(group: Sequence[dict], key: str, section: str = "final") -> Aggregate:
+    """`section` selects which evaluation to read: "final" is the validation
+    score the run reported at training time, "test" the later re-score."""
+    values = [
+        r[section][key]
+        for r in group
+        if section in r and r[section].get(key) is not None
+    ]
     if not values:
         return Aggregate(0.0, 0.0, 0.0, 0)
     return Aggregate(sum(values) / len(values), min(values), max(values), len(values))
@@ -165,7 +171,7 @@ def _fmt(value, spec="{:.3f}") -> str:
     return "—" if value is None else spec.format(value)
 
 
-def comparison_table(runs: Sequence[dict], dataset: str) -> str:
+def comparison_table(runs: Sequence[dict], dataset: str, section: str = "final") -> str:
     grouped = runs_by_arm(runs, dataset)
     if not grouped:
         return f"_no runs for {dataset}_\n"
@@ -177,10 +183,10 @@ def comparison_table(runs: Sequence[dict], dataset: str) -> str:
     for arm, group in grouped.items():
         lines.append(
             f"| `{arm}` — {ARM_BLURB[arm]} "
-            f"| {aggregate(group, 'accuracy').render()} "
-            f"| {aggregate(group, 'mean_tokens_emitted').render('{:.1f}')} "
-            f"| {aggregate(group, 'mean_latent_steps').render('{:.0f}')} "
-            f"| {aggregate(group, 'mean_forward_passes').render('{:.1f}')} |"
+            f"| {aggregate(group, 'accuracy', section).render()} "
+            f"| {aggregate(group, 'mean_tokens_emitted', section).render('{:.1f}')} "
+            f"| {aggregate(group, 'mean_latent_steps', section).render('{:.0f}')} "
+            f"| {aggregate(group, 'mean_forward_passes', section).render('{:.1f}')} |"
         )
     return "\n".join(lines) + "\n"
 
@@ -253,14 +259,14 @@ def _save(fig, path: Path) -> None:
     _pyplot().close(fig)
 
 
-def figure_accuracy(runs: Sequence[dict], path: Path, theme: Theme) -> None:
+def figure_accuracy(runs, path: Path, theme: Theme, section: str = "final") -> None:
     """Accuracy by arm. Bars, because the job is comparing magnitude."""
     names = datasets_in(runs)
     fig, axes = _new_figure(theme, len(names))
     for ax, dataset in zip(axes, names):
         grouped = runs_by_arm(runs, dataset)
         arms = list(grouped)
-        stats = [aggregate(grouped[a], "accuracy") for a in arms]
+        stats = [aggregate(grouped[a], "accuracy", section) for a in arms]
         values = [s.mean for s in stats]
         # Asymmetric whiskers spanning the observed seed range. Drawn only
         # when there is more than one seed, so a single-seed chart does not
@@ -290,7 +296,7 @@ def figure_accuracy(runs: Sequence[dict], path: Path, theme: Theme) -> None:
     _save(fig, path)
 
 
-def figure_tradeoff(runs: Sequence[dict], path: Path, theme: Theme) -> None:
+def figure_tradeoff(runs, path: Path, theme: Theme, section: str = "final") -> None:
     """Accuracy against tokens emitted — the actual question, in one picture."""
     names = datasets_in(runs)
     fig, axes = _new_figure(theme, len(names))
@@ -298,8 +304,8 @@ def figure_tradeoff(runs: Sequence[dict], path: Path, theme: Theme) -> None:
         grouped = runs_by_arm(runs, dataset)
         rows = by_arm(runs, dataset)
         for arm, group in grouped.items():
-            acc = aggregate(group, "accuracy")
-            tok = aggregate(group, "mean_tokens_emitted")
+            acc = aggregate(group, "accuracy", section)
+            tok = aggregate(group, "mean_tokens_emitted", section)
             if acc.n > 1:
                 ax.errorbar(
                     tok.mean, acc.mean,
@@ -328,13 +334,14 @@ def figure_tradeoff(runs: Sequence[dict], path: Path, theme: Theme) -> None:
         # Headroom for the direct labels, which sit to the right of each point
         # and would otherwise be clipped by the axes edge.
         widest = max(
-            (r["final"]["mean_tokens_emitted"] for r in rows.values()), default=1.0
+            (r[section]["mean_tokens_emitted"] for r in rows.values()
+             if section in r), default=1.0
         )  # rows is the per-arm representative; token counts barely vary by seed
         ax.set_xlim(0, widest * 1.25)
     _save(fig, path)
 
 
-def figure_k_sweep(runs: Sequence[dict], path: Path, theme: Theme) -> None:
+def figure_k_sweep(runs, path: Path, theme: Theme, section: str = "final") -> None:
     """Accuracy as a function of how many continuous thoughts are taken."""
     names = [d for d in datasets_in(runs) if any(
         r.get("k_sweep") for r in runs if r["dataset"] == d
@@ -373,7 +380,7 @@ def _room_for_end_labels(ax) -> None:
     ax.set_xlim(low, high + (high - low) * 0.18)
 
 
-def figure_curriculum(runs: Sequence[dict], path: Path, theme: Theme) -> None:
+def figure_curriculum(runs, path: Path, theme: Theme, section: str = "final") -> None:
     """Accuracy at each curriculum stage — what internalising a step costs."""
     names = [d for d in datasets_in(runs) if any(
         r.get("per_stage") for r in runs if r["dataset"] == d
@@ -400,7 +407,7 @@ def figure_curriculum(runs: Sequence[dict], path: Path, theme: Theme) -> None:
     _save(fig, path)
 
 
-def accuracy_by_depth(runs: Sequence[dict], dataset: str) -> dict[str, dict[int, tuple]]:
+def accuracy_by_depth(runs, dataset: str, section: str = "final") -> dict[str, dict[int, tuple]]:
     """Accuracy bucketed by how many reasoning steps the problem needs.
 
     Requires the source dataset to join `example_id -> n_steps`; returns `{}`
@@ -412,7 +419,7 @@ def accuracy_by_depth(runs: Sequence[dict], dataset: str) -> dict[str, dict[int,
     except Exception:  # pragma: no cover
         return {}
 
-    split = "valid"
+    split = "test" if section == "test" else "valid"
     try:
         gold = {e.example_id: e.n_steps for e in load_dataset(dataset, split)}
     except Exception:
@@ -421,8 +428,13 @@ def accuracy_by_depth(runs: Sequence[dict], dataset: str) -> dict[str, dict[int,
     out: dict[str, dict[int, tuple]] = {}
     for arm, group in runs_by_arm(runs, dataset).items():
         buckets: dict[int, list[int]] = {}
+        unique: dict[int, set[str]] = {}
         for run in group:
-            path = Path(run.get("_dir", "")) / "generations.jsonl"
+            name = (
+                "generations.jsonl" if section == "final"
+                else f"generations-{section}.jsonl"
+            )
+            path = Path(run.get("_dir", "")) / name
             if not path.exists():
                 continue
             for line in path.read_text().splitlines():
@@ -430,14 +442,26 @@ def accuracy_by_depth(runs: Sequence[dict], dataset: str) -> dict[str, dict[int,
                 depth = gold.get(record["example_id"])
                 if depth is not None:
                     buckets.setdefault(depth, []).append(int(record["correct"]))
+                    unique.setdefault(depth, set()).add(record["example_id"])
         if buckets:
-            out[arm] = {d: (sum(v) / len(v), len(v)) for d, v in sorted(buckets.items())}
+            # Report the count of *distinct* examples, not observations. Pooling
+            # three seeds triples the latter, which would sail past a
+            # minimum-support filter while still resting on a handful of
+            # problems scored repeatedly.
+            out[arm] = {
+                d: (sum(v) / len(v), len(unique[d]))
+                for d, v in sorted(buckets.items())
+            }
     return out
 
 
-def figure_depth(runs: Sequence[dict], path: Path, theme: Theme) -> None:
+# Minimum number of *distinct* problems for a depth bucket to be plotted.
+MIN_BUCKET = 40
+
+
+def figure_depth(runs, path: Path, theme: Theme, section: str = "final") -> None:
     """Accuracy against reasoning depth — where the two methods diverge."""
-    panels = [(d, accuracy_by_depth(runs, d)) for d in datasets_in(runs)]
+    panels = [(d, accuracy_by_depth(runs, d, section)) for d in datasets_in(runs)]
     panels = [(d, b) for d, b in panels if b]
     if not panels:
         return
@@ -446,8 +470,8 @@ def figure_depth(runs: Sequence[dict], path: Path, theme: Theme) -> None:
         ends: list[tuple[float, float, str]] = []
         for arm, points in buckets.items():
             # Thin buckets are noise, not signal; drop them rather than plot
-            # a 100% built on seven examples.
-            usable = [(d, a) for d, (a, n) in points.items() if n >= 20]
+            # a 100% built on seven examples. `n` counts distinct problems.
+            usable = [(d, a) for d, (a, n) in points.items() if n >= MIN_BUCKET]
             if len(usable) < 2:
                 continue
             xs = [d for d, _ in usable]
@@ -464,10 +488,11 @@ def figure_depth(runs: Sequence[dict], path: Path, theme: Theme) -> None:
         # Depth is a count, so the ticks must be integers -- matplotlib's
         # default put 3.5 hops on the ProsQA axis.
         depths = sorted({d for points in buckets.values() for d in points})
-        ax.set_xticks([d for d in depths if any(
-            n >= 20 for points in buckets.values()
-            for dd, (_, n) in points.items() if dd == d
-        )])
+        ax.set_xticks([
+            d for d in depths
+            if all(points.get(d, (0, 0))[1] >= MIN_BUCKET
+                   for points in buckets.values())
+        ])
         _room_for_end_labels(ax)
         _label_line_ends(ax, ends, theme)
         # "best" lets matplotlib keep the legend off the data; pinning it
@@ -520,14 +545,14 @@ FIGURES = {
 }
 
 
-def render_figures(runs: Sequence[dict], out_dir: Path) -> list[str]:
+def render_figures(runs, out_dir: Path, section: str = "final") -> list[str]:
     """Write every figure in both themes; returns the light-mode filenames."""
     written = []
     for name, builder in FIGURES.items():
         for theme in THEMES.values():
             suffix = "" if theme.name == "light" else "-dark"
             path = out_dir / "figures" / f"{name}{suffix}.png"
-            builder(runs, path, theme)
+            builder(runs, path, theme, section)
             if path.exists() and theme.name == "light":
                 written.append(f"figures/{name}.png")
     return written
@@ -538,14 +563,15 @@ def render_figures(runs: Sequence[dict], out_dir: Path) -> list[str]:
 
 
 def build_report(results_dir: str | Path, out_path: str | Path,
-                 *, with_figures: bool = True) -> Path:
+                 *, with_figures: bool = True, section: str = "final") -> Path:
     results_dir = Path(results_dir)
     out_path = Path(out_path)
     runs = load_runs(results_dir)
     if not runs:
         raise SystemExit(f"no metrics.json found under {results_dir}")
 
-    figures = render_figures(runs, out_path.parent) if with_figures else []
+    runs = [r for r in runs if section in r] or runs
+    figures = render_figures(runs, out_path.parent, section) if with_figures else []
 
     parts = [
         "# Continuous-latent reasoning vs. chain-of-thought",
@@ -565,14 +591,17 @@ def build_report(results_dir: str | Path, out_path: str | Path,
     for dataset in datasets_in(runs):
         # Sample size belongs here, not in the header: the two datasets have
         # different held-out splits (494 vs 300).
-        sizes = {r["final"]["n"] for r in runs if r["dataset"] == dataset}
+        sizes = {r[section]["n"] for r in runs
+                 if r["dataset"] == dataset and section in r}
         seeds = sorted({r["run_id"].rsplit("seed", 1)[-1] for r in runs
                         if r["dataset"] == dataset})
-        note = f"{'/'.join(str(s) for s in sorted(sizes))} held-out examples"
+        split_name = "test" if section == "test" else "validation"
+        note = (f"{'/'.join(str(s) for s in sorted(sizes))} held-out "
+                f"{split_name} examples")
         if len(seeds) > 1:
             note += f"; {len(seeds)} seeds, mean ± range"
         parts += [f"## {dataset}", "", f"_{note}._", "",
-                  comparison_table(runs, dataset), ""]
+                  comparison_table(runs, dataset, section), ""]
         sweep = k_sweep_table(runs, dataset)
         if sweep:
             parts += ["<details><summary>K sweep</summary>", "", sweep,
@@ -595,10 +624,14 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--results", default="results")
     parser.add_argument("--out", default=None)
     parser.add_argument("--no-figures", action="store_true")
+    parser.add_argument("--split", choices=("valid", "test"), default="valid",
+                        help="which evaluation to report; 'test' needs "
+                             "scripts/rescore_all.py to have run")
     args = parser.parse_args(argv)
 
     out = Path(args.out) if args.out else Path(args.results) / "report.md"
-    path = build_report(args.results, out, with_figures=not args.no_figures)
+    path = build_report(args.results, out, with_figures=not args.no_figures,
+                        section="final" if args.split == "valid" else "test")
     print(f"wrote {path}")
     return 0
 

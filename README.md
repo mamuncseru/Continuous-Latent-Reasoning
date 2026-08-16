@@ -23,31 +23,37 @@ Coconut          q → <bot> → h₁ → h₂ → … → h_K → <eot> → ans
 is calculation.** It is not a drop-in replacement for chain-of-thought — it is a
 different trade, and the problem decides which side you land on.
 
+GPT-2 124M, 3 seeds, held-out test splits (GSM8k n=1301, ProsQA n=500):
+
 | | GSM8k-Aug (arithmetic) | ProsQA (multi-hop search) |
 | --- | --- | --- |
-| chain-of-thought | **24.3%** @ 27.8 tokens | 81.7% @ 45.7 tokens |
-| continuous latent | 8.9% @ 2.3 tokens | **91.0%** @ 8.2 tokens |
+| chain-of-thought | **21.6%** @ 27.6 tokens | 80.3% @ 48.0 tokens |
+| continuous latent | 8.7% @ 2.3 tokens | **90.6%** @ 8.2 tokens |
 
-The mechanism is clearest split by reasoning depth. On ProsQA, CoT is the *best*
-arm at three hops and the *worst* at five:
+The mechanism is clearest split by reasoning depth. On ProsQA, CoT is the
+joint-*best* arm at three hops and the *worst by thirty points* at five, while
+latent reasoning mildly improves:
 
-| ProsQA accuracy | 3 hops | 4 hops | 5 hops |
-| --- | ---: | ---: | ---: |
-| chain-of-thought | 0.94 | 0.77 | **0.58** |
-| continuous latent | 0.90 | 0.92 | **0.92** |
+| ProsQA accuracy | 3 hops | 4 hops | 5 hops | Δ |
+| --- | ---: | ---: | ---: | ---: |
+| chain-of-thought | 0.901 | 0.790 | **0.614** | **−0.287** |
+| continuous latent | 0.875 | 0.919 | **0.947** | **+0.072** |
 
 Writing a chain forces a commitment at every step, and an argmax at hop two
 cannot be revisited at hop four. A continuous thought is not forced to commit —
 it can hold several candidate paths until later steps disambiguate. Arithmetic
 gives no credit for that: `<<600*30/100=180>>` has exactly one right answer.
 
-**But the filler-token control matters.** A `pause` arm that reserves the same
-slots with a *learned constant* instead of a fed-back hidden state reaches
-94.0% on ProsQA — as good or better. Most of the search win appears to come from
-the training regime (reserved slots + curriculum internalisation) rather than
-from continuous feedback specifically. The place the continuous state separates
-cleanly is the GSM8k K sweep, where coconut climbs and holds while pause peaks
-and then decays.
+**But the filler-token control changes the conclusion.** A `pause` arm that
+reserves the same slots with a *learned constant* instead of a fed-back hidden
+state reaches 91.7% on ProsQA — as good as coconut, at 60% of the forward
+passes. So the large effect is the **training regime** (reserved slots +
+curriculum internalisation), not continuous feedback specifically. Continuous
+feedback adds a small, consistent edge on arithmetic only (+1.2 points, 3/3
+seeds), corroborated by the K sweep where coconut climbs and holds while pause
+peaks and decays.
+
+That is a weaker claim than "Coconut wins", and it is what these runs support.
 
 → Full analysis with caveats: **[docs/findings.md](docs/findings.md)**
 → How to train one: **[docs/adaptation-procedure.md](docs/adaptation-procedure.md)**
