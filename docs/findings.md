@@ -80,10 +80,19 @@ floor — the model has run out of capacity, not out of reasoning format.
 
 Arithmetic gives no credit for holding several candidates. `<<600*30/100=180>>`
 has exactly one right answer, and a superposition over plausible-looking
-numbers is worth nothing. Worse, the errors show the latent model *is* tracking
-the structure and dropping the precision: several are off by exactly 2×
-(480 vs 240, 40 vs 20). Every arm emits a well-formed number — the failure is
-never formatting, it is arithmetic.
+numbers is worth nothing.
+
+Every arm emits a well-formed number — the failure is never formatting, it is
+arithmetic. Median relative error among wrong answers is 0.53 for coconut and
+0.70 for cot, and only 4% of coconut's errors land within 10% of the target, so
+these are not near-misses.
+
+One tempting over-reading, checked and discarded: about 8% of coconut's numeric
+errors are off by exactly 2× or 0.5×, which looks like a model tracking the
+problem's structure and dropping a single operation. But `pause` (7.6%) and
+`nocot` (6.7%) show the same rate, and neither does any reasoning worth the
+name. Doubling and halving slips are a property of this data, not evidence
+about the latent chain.
 
 ## Does the thought have to be continuous?
 
