@@ -62,18 +62,40 @@ def arm_colour(arm: str, theme: Theme) -> str:
     return theme.deemphasis
 
 
+# The depth figure is the one chart where all four arms must be told apart at
+# once, so emphasis colouring (two hues + grey) will not do. Lines are an
+# "adjacent" form, where four categorical slots stay inside the validated
+# separation — provided every series is also directly labelled, which it is.
+SERIES_COLOURS = {
+    "light": {"coconut": "#2a78d6", "cot": "#eb6834",
+              "pause": "#1baf7a", "nocot": "#eda100"},
+    "dark": {"coconut": "#3987e5", "cot": "#d95926",
+             "pause": "#199e70", "nocot": "#c98500"},
+}
+
+
+def series_colour(arm: str, theme: Theme) -> str:
+    return SERIES_COLOURS[theme.name].get(arm, theme.deemphasis)
+
+
 # --------------------------------------------------------------------------
 # loading
 
 
 def load_runs(results_dir: str | Path) -> list[dict]:
-    """Every `metrics.json` under `results_dir`, newest layout wins."""
+    """Every `metrics.json` under `results_dir`.
+
+    Each run is tagged with `_dir` so per-example analyses can find its
+    `generations.jsonl` without re-deriving the path from the run id.
+    """
     runs = []
     for path in sorted(Path(results_dir).glob("*/metrics.json")):
         try:
-            runs.append(json.loads(path.read_text()))
+            run = json.loads(path.read_text())
         except json.JSONDecodeError:
             continue  # a run still being written
+        run["_dir"] = str(path.parent)
+        runs.append(run)
     return runs
 
 
@@ -378,9 +400,121 @@ def figure_curriculum(runs: Sequence[dict], path: Path, theme: Theme) -> None:
     _save(fig, path)
 
 
+def accuracy_by_depth(runs: Sequence[dict], dataset: str) -> dict[str, dict[int, tuple]]:
+    """Accuracy bucketed by how many reasoning steps the problem needs.
+
+    Requires the source dataset to join `example_id -> n_steps`; returns `{}`
+    if it is not available locally, so report generation never depends on a
+    download.
+    """
+    try:
+        from .data import load_dataset
+    except Exception:  # pragma: no cover
+        return {}
+
+    split = "valid"
+    try:
+        gold = {e.example_id: e.n_steps for e in load_dataset(dataset, split)}
+    except Exception:
+        return {}
+
+    out: dict[str, dict[int, tuple]] = {}
+    for arm, group in runs_by_arm(runs, dataset).items():
+        buckets: dict[int, list[int]] = {}
+        for run in group:
+            path = Path(run.get("_dir", "")) / "generations.jsonl"
+            if not path.exists():
+                continue
+            for line in path.read_text().splitlines():
+                record = json.loads(line)
+                depth = gold.get(record["example_id"])
+                if depth is not None:
+                    buckets.setdefault(depth, []).append(int(record["correct"]))
+        if buckets:
+            out[arm] = {d: (sum(v) / len(v), len(v)) for d, v in sorted(buckets.items())}
+    return out
+
+
+def figure_depth(runs: Sequence[dict], path: Path, theme: Theme) -> None:
+    """Accuracy against reasoning depth — where the two methods diverge."""
+    panels = [(d, accuracy_by_depth(runs, d)) for d in datasets_in(runs)]
+    panels = [(d, b) for d, b in panels if b]
+    if not panels:
+        return
+    fig, axes = _new_figure(theme, len(panels))
+    for ax, (dataset, buckets) in zip(axes, panels):
+        ends: list[tuple[float, float, str]] = []
+        for arm, points in buckets.items():
+            # Thin buckets are noise, not signal; drop them rather than plot
+            # a 100% built on seven examples.
+            usable = [(d, a) for d, (a, n) in points.items() if n >= 20]
+            if len(usable) < 2:
+                continue
+            xs = [d for d, _ in usable]
+            ys = [a for _, a in usable]
+            ax.plot(xs, ys, linewidth=2, marker="o", markersize=6, label=arm,
+                    color=series_colour(arm, theme), zorder=3,
+                    markeredgecolor=theme.surface, markeredgewidth=2)
+            ends.append((xs[-1], ys[-1], arm))
+
+        label = "hops" if dataset == "prosqa" else "chain length (steps)"
+        _style(ax, theme, xlabel=f"reasoning depth — {label}",
+               ylabel="accuracy", title=dataset)
+        ax.set_ylim(0, 1)
+        # Depth is a count, so the ticks must be integers -- matplotlib's
+        # default put 3.5 hops on the ProsQA axis.
+        depths = sorted({d for points in buckets.values() for d in points})
+        ax.set_xticks([d for d in depths if any(
+            n >= 20 for points in buckets.values()
+            for dd, (_, n) in points.items() if dd == d
+        )])
+        _room_for_end_labels(ax)
+        _label_line_ends(ax, ends, theme)
+        # "best" lets matplotlib keep the legend off the data; pinning it
+        # to a corner put it straight through the GSM8k lines.
+        legend = ax.legend(frameon=False, fontsize=9, loc="best")
+        for text in legend.get_texts():
+            text.set_color(theme.secondary)
+    _save(fig, path)
+
+
+def _label_line_ends(ax, ends, theme, *, min_gap=0.055) -> None:
+    """Place direct labels past each line's last point, nudged apart.
+
+    Converging series would otherwise stack their labels on top of one another,
+    which is worse than no label at all. Walking them in order and enforcing a
+    minimum vertical gap keeps every series named.
+    """
+    if not ends:
+        return
+    low, high = ax.get_ylim()
+    span = high - low
+    placed: list[float] = []
+    for x, y, arm in sorted(ends, key=lambda e: e[1]):
+        target = y
+        for previous in placed:
+            if abs(target - previous) < min_gap * span:
+                target = previous + min_gap * span
+        placed.append(target)
+        ax.annotate(
+            arm, xy=(x, y), xytext=(8, 0), textcoords="offset points",
+            fontsize=9, color=theme.ink, va="center",
+            annotation_clip=False,
+        )
+        # Re-anchor in data coordinates when the label had to move, so the
+        # nudge is visible rather than silently ignored.
+        if abs(target - y) > 1e-9:
+            ax.texts[-1].remove()
+            ax.annotate(
+                arm, xy=(x, target), xytext=(8, 0), textcoords="offset points",
+                fontsize=9, color=theme.ink, va="center", annotation_clip=False,
+            )
+
+
 FIGURES = {
     "accuracy": figure_accuracy,
     "tradeoff": figure_tradeoff,
+    "depth": figure_depth,
     "k-sweep": figure_k_sweep,
     "curriculum": figure_curriculum,
 }
