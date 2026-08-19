@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import os
+
 import torch
 from transformers import AutoConfig, AutoModelForCausalLM, AutoTokenizer
 
@@ -16,8 +18,30 @@ _DTYPES = {
 }
 
 
+def resolve_model_path(base_model: str) -> str:
+    """Turn a hub id into its cached snapshot directory when one exists.
+
+    Loading by repo id makes transformers 4.57 call `model_info()` from its
+    tokenizer `_patch_mistral_regex` check, which hard-fails under
+    `HF_HUB_OFFLINE` — and our compute nodes have no egress. The check is
+    guarded by `if _is_local or is_base_mistral(...)`, so handing it a local
+    path short-circuits the network call away.
+
+    Falls back to the original id when nothing is cached, so an online machine
+    still downloads normally.
+    """
+    if os.path.isdir(base_model):
+        return base_model
+    try:
+        from huggingface_hub import snapshot_download
+
+        return snapshot_download(base_model, local_files_only=True)
+    except Exception:
+        return base_model
+
+
 def build_tokenizer(base_model: str):
-    return prepare_tokenizer(AutoTokenizer.from_pretrained(base_model))
+    return prepare_tokenizer(AutoTokenizer.from_pretrained(resolve_model_path(base_model)))
 
 
 def build_model(cfg: ModelConfig, tokenizer) -> CoconutLM:
@@ -30,7 +54,7 @@ def build_model(cfg: ModelConfig, tokenizer) -> CoconutLM:
     so unfilled positions (and the `K=0` case) still have a defined embedding.
     """
     base = AutoModelForCausalLM.from_pretrained(
-        cfg.base_model, torch_dtype=_DTYPES[cfg.dtype]
+        resolve_model_path(cfg.base_model), dtype=_DTYPES[cfg.dtype]
     )
     if base.get_input_embeddings().weight.size(0) != len(tokenizer):
         base.resize_token_embeddings(len(tokenizer))
