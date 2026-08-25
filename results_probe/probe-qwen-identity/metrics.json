@@ -1,0 +1,90 @@
+{
+  "run_id": "probe-qwen-identity",
+  "arm": "coconut",
+  "dataset": "gsm8k",
+  "base_model": "Qwen/Qwen2.5-0.5B",
+  "n_train": 3200,
+  "n_eval": 200,
+  "train_seconds": 477.46784019470215,
+  "final": {
+    "n": 200,
+    "accuracy": 0.075,
+    "mean_tokens_emitted": 4.585,
+    "mean_latent_steps": 12.0,
+    "mean_forward_passes": 20.64,
+    "seconds_per_example": 0.01917738760821521,
+    "truncated_fraction": 0.0,
+    "wrong_branch_fraction": null
+  },
+  "per_stage": [],
+  "k_sweep": [],
+  "train_report": {
+    "stages": [
+      {
+        "stage": 0,
+        "train_loss": 0.2758335303515196,
+        "eval_loss": 0.2783766603469849,
+        "seconds": 35.83033752441406,
+        "steps": 100,
+        "extra": {}
+      },
+      {
+        "stage": 1,
+        "train_loss": 0.3577945275604725,
+        "eval_loss": 0.40821750402450563,
+        "seconds": 46.968315839767456,
+        "steps": 100,
+        "extra": {}
+      },
+      {
+        "stage": 2,
+        "train_loss": 0.4435111299157143,
+        "eval_loss": 0.5448742151260376,
+        "seconds": 57.26993227005005,
+        "steps": 100,
+        "extra": {}
+      },
+      {
+        "stage": 3,
+        "train_loss": 0.5360966588556767,
+        "eval_loss": 0.6941136956214905,
+        "seconds": 67.90339779853821,
+        "steps": 100,
+        "extra": {}
+      },
+      {
+        "stage": 4,
+        "train_loss": 0.5466187125444413,
+        "eval_loss": 0.7640274667739868,
+        "seconds": 78.89210939407349,
+        "steps": 100,
+        "extra": {}
+      },
+      {
+        "stage": 5,
+        "train_loss": 0.5160183614492416,
+        "eval_loss": 0.8147159957885742,
+        "seconds": 86.10870242118835,
+        "steps": 100,
+        "extra": {}
+      },
+      {
+        "stage": 6,
+        "train_loss": 0.4729529953747988,
+        "eval_loss": 0.8971058130264282,
+        "seconds": 104.46045637130737,
+        "steps": 100,
+        "extra": {}
+      }
+    ],
+    "total_seconds": 477.44903326034546,
+    "total_steps": 700
+  },
+  "environment": {
+    "torch": "2.5.1+cu121",
+    "cuda": "12.1",
+    "device_name": "NVIDIA A40",
+    "python": "3.11.12",
+    "host": "nedc_012.cluster"
+  }
+}

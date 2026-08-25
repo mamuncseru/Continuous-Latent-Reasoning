@@ -211,3 +211,35 @@ def test_figures_render_with_multiple_seeds(seeded):
     for name in ("accuracy", "tradeoff"):
         assert (seeded / "figures" / f"{name}.png").stat().st_size > 5_000
     assert "3 seeds" in (seeded / "report.md").read_text()
+
+
+# --------------------------------------------------------------------------
+# several base models in one directory
+
+
+def test_runs_from_different_base_models_are_not_averaged_together(tmp_path):
+    """Two models share (dataset, arm) keys; mixing them would be silent."""
+    write_run(tmp_path, "gsm8k", "cot", 0.216, 27.6)
+    other = tmp_path / "gsm8k-cot-qwen-seed0"
+    other.mkdir()
+    payload = json.loads((tmp_path / "gsm8k-cot-seed0" / "metrics.json").read_text())
+    payload["base_model"] = "Qwen/Qwen2.5-0.5B"
+    payload["final"]["accuracy"] = 0.551
+    (other / "metrics.json").write_text(json.dumps(payload))
+
+    from latentreason.report import models_in
+
+    runs = load_runs(tmp_path)
+    assert models_in(runs) == ["Qwen/Qwen2.5-0.5B", "gpt2"]
+
+    build_report(tmp_path, tmp_path / "report.md", with_figures=False)
+    text = (tmp_path / "report.md").read_text()
+    assert "# gpt2" in text and "# Qwen/Qwen2.5-0.5B" in text
+    # each model keeps its own number; neither is the mean of the two
+    assert "0.216" in text and "0.551" in text
+    assert "0.384" not in text
+
+
+def test_single_model_directory_gets_no_model_heading(results):
+    build_report(results, results / "report.md", with_figures=False)
+    assert "# gpt2" not in (results / "report.md").read_text()

@@ -99,6 +99,15 @@ def load_runs(results_dir: str | Path) -> list[dict]:
     return runs
 
 
+def models_in(runs: Sequence[dict]) -> list[str]:
+    """Distinct base models present, in first-seen order."""
+    seen = []
+    for run in runs:
+        if run.get("base_model") not in seen:
+            seen.append(run.get("base_model"))
+    return seen
+
+
 def datasets_in(runs: Sequence[dict]) -> list[str]:
     seen = []
     for run in runs:
@@ -588,12 +597,16 @@ def build_report(results_dir: str | Path, out_path: str | Path,
         parts.append(f"| `{arm}` | {ARM_BLURB[arm]} |")
     parts.append("")
 
-    for dataset in datasets_in(runs):
+    for base_model in models_in(runs):
+      model_runs = [r for r in runs if r.get("base_model") == base_model]
+      if len(models_in(runs)) > 1:
+          parts += [f"# {base_model}", ""]
+      for dataset in datasets_in(model_runs):
         # Sample size belongs here, not in the header: the two datasets have
         # different held-out splits (494 vs 300).
-        sizes = {r[section]["n"] for r in runs
+        sizes = {r[section]["n"] for r in model_runs
                  if r["dataset"] == dataset and section in r}
-        seeds = sorted({r["run_id"].rsplit("seed", 1)[-1] for r in runs
+        seeds = sorted({r["run_id"].rsplit("seed", 1)[-1] for r in model_runs
                         if r["dataset"] == dataset})
         split_name = "test" if section == "test" else "validation"
         note = (f"{'/'.join(str(s) for s in sorted(sizes))} held-out "
@@ -601,8 +614,8 @@ def build_report(results_dir: str | Path, out_path: str | Path,
         if len(seeds) > 1:
             note += f"; {len(seeds)} seeds, mean ± range"
         parts += [f"## {dataset}", "", f"_{note}._", "",
-                  comparison_table(runs, dataset, section), ""]
-        sweep = k_sweep_table(runs, dataset)
+                  comparison_table(model_runs, dataset, section), ""]
+        sweep = k_sweep_table(model_runs, dataset)
         if sweep:
             parts += ["<details><summary>K sweep</summary>", "", sweep,
                       "</details>", ""]
