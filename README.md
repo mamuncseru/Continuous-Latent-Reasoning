@@ -55,6 +55,17 @@ peaks and decays.
 
 That is a weaker claim than "Coconut wins", and it is what these runs support.
 
+**And at 4x the scale, the calculation finding gets stronger.** Re-running the
+whole matrix on Qwen2.5-0.5B (494M) with an identical recipe: chain-of-thought
+on GSM8k goes 0.216 -> **0.481**, while latent reasoning goes 0.087 -> 0.137 and
+lands *level with answering directly* (`nocot` 0.147). The +2.8-point edge
+latent reasoning held over the no-reasoning floor at 124M is gone. The binding
+constraint looks like the **channel**, not the model: a fixed number of
+continuous vectors cannot carry exact intermediate values, and a bigger model
+does not widen it. On ProsQA everything saturates (coconut 1.000, cot 0.978,
+floor 0.904), so that half of the claim becomes untestable at this scale rather
+than confirmed — it needs a harder search benchmark, not a bigger model.
+
 → Full analysis with caveats: **[docs/findings.md](docs/findings.md)**
 → How to train one: **[docs/adaptation-procedure.md](docs/adaptation-procedure.md)**
 
@@ -92,6 +103,7 @@ See the whole pipeline run end to end on CPU in about a minute:
 .venv/bin/python scripts/prefetch.py            # compute nodes have no egress
 sbatch scripts/slurm_run.sh --arm coconut --dataset prosqa --k-sweep
 ./scripts/submit_matrix.sh                      # the full arm x dataset matrix
+./scripts/submit_matrix.sh --model qwen         # same recipe, Qwen2.5-0.5B
 ./scripts/submit_matrix.sh --seed 1             # a replication
 .venv/bin/python -m latentreason.report --results results
 ```

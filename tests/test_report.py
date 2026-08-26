@@ -243,3 +243,21 @@ def test_runs_from_different_base_models_are_not_averaged_together(tmp_path):
 def test_single_model_directory_gets_no_model_heading(results):
     build_report(results, results / "report.md", with_figures=False)
     assert "# gpt2" not in (results / "report.md").read_text()
+
+
+def test_figures_are_rendered_per_base_model(tmp_path):
+    """Pooling models into one figure would report the gap between them as a
+    seed range — the same silent mixing the tables were fixed for."""
+    write_run(tmp_path, "gsm8k", "cot", 0.216, 27.6)
+    other = tmp_path / "gsm8k-cot-qwen-seed0"
+    other.mkdir()
+    payload = json.loads((tmp_path / "gsm8k-cot-seed0" / "metrics.json").read_text())
+    payload["base_model"] = "Qwen/Qwen2.5-0.5B"
+    payload["final"]["accuracy"] = 0.481
+    (other / "metrics.json").write_text(json.dumps(payload))
+
+    build_report(tmp_path, tmp_path / "report.md")
+    figures = tmp_path / "figures"
+    assert (figures / "accuracy-gpt2.png").exists()
+    assert (figures / "accuracy-qwen2.5-0.5b.png").exists()
+    assert not (figures / "accuracy.png").exists()

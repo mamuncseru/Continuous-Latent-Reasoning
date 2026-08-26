@@ -312,6 +312,7 @@ def figure_tradeoff(runs, path: Path, theme: Theme, section: str = "final") -> N
     for ax, dataset in zip(axes, names):
         grouped = runs_by_arm(runs, dataset)
         rows = by_arm(runs, dataset)
+        points: list[tuple[float, float, str]] = []
         for arm, group in grouped.items():
             acc = aggregate(group, "accuracy", section)
             tok = aggregate(group, "mean_tokens_emitted", section)
@@ -327,11 +328,7 @@ def figure_tradeoff(runs, path: Path, theme: Theme, section: str = "final") -> N
                 s=90, color=arm_colour(arm, theme), zorder=3,
                 edgecolors=theme.surface, linewidths=2,
             )
-            ax.annotate(
-                arm, (tok.mean, acc.mean),
-                textcoords="offset points", xytext=(9, 4),
-                fontsize=9, color=theme.ink,
-            )
+            points.append((tok.mean, acc.mean, arm))
         _style(
             ax, theme,
             # "fewer is better" with a right arrow would point away from the
@@ -347,6 +344,9 @@ def figure_tradeoff(runs, path: Path, theme: Theme, section: str = "final") -> N
              if section in r), default=1.0
         )  # rows is the per-arm representative; token counts barely vary by seed
         ax.set_xlim(0, widest * 1.25)
+        # Arms that land on nearly the same point -- which is itself a result
+        # worth reading -- would otherwise stack their labels illegibly.
+        _label_line_ends(ax, points, theme)
     _save(fig, path)
 
 
@@ -554,16 +554,30 @@ FIGURES = {
 }
 
 
+def _model_slug(base_model: str | None) -> str:
+    """Filename-safe short name, e.g. 'Qwen/Qwen2.5-0.5B' -> 'qwen2.5-0.5b'."""
+    return (base_model or "model").split("/")[-1].lower()
+
+
 def render_figures(runs, out_dir: Path, section: str = "final") -> list[str]:
-    """Write every figure in both themes; returns the light-mode filenames."""
+    """Write every figure in both themes; returns the light-mode filenames.
+
+    Figures are rendered **per base model**. Pooling them would average two
+    different models into one bar and report the gap between them as a seed
+    range — the same silent-mixing bug the tables were fixed for.
+    """
+    models = models_in(runs)
     written = []
-    for name, builder in FIGURES.items():
-        for theme in THEMES.values():
-            suffix = "" if theme.name == "light" else "-dark"
-            path = out_dir / "figures" / f"{name}{suffix}.png"
-            builder(runs, path, theme, section)
-            if path.exists() and theme.name == "light":
-                written.append(f"figures/{name}.png")
+    for base_model in models:
+        model_runs = [r for r in runs if r.get("base_model") == base_model]
+        tag = "" if len(models) == 1 else f"-{_model_slug(base_model)}"
+        for name, builder in FIGURES.items():
+            for theme in THEMES.values():
+                suffix = "" if theme.name == "light" else "-dark"
+                path = out_dir / "figures" / f"{name}{tag}{suffix}.png"
+                builder(model_runs, path, theme, section)
+                if path.exists() and theme.name == "light":
+                    written.append(f"figures/{name}{tag}.png")
     return written
 
 

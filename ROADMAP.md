@@ -114,6 +114,13 @@ win belongs to the **training regime** (reserved slots + curriculum), not to
 continuous feedback. Continuous feedback contributes a small, consistent edge
 on arithmetic only (+1.2 points, 3/3 seeds).
 
+- [x] **Phase 9 — Scale check.** Re-run the whole matrix on Qwen2.5-0.5B
+  (494M, 4x GPT-2) with the training recipe held identical, to test whether the
+  helps-vs-hurts split is an artifact of a model too small to do arithmetic.
+  It is not: on GSM8k the CoT advantage *widens* (2.5x -> 3.5x) while latent
+  reasoning falls level with the no-reasoning floor. ProsQA saturates, so the
+  search half becomes untestable at this scale.
+
 ## Reference
 
 Hao et al., *Training Large Language Models to Reason in a Continuous Latent

@@ -1,5 +1,10 @@
 # Where continuous-latent reasoning helps, and where it hurts
 
+Part 1 studies **GPT-2 (124M)** in depth with three seeds; part 2 re-runs the
+whole matrix on **Qwen2.5-0.5B (494M)** to ask whether any of it survives 4x
+the parameters. The short answer is that the calculation finding gets stronger
+and the search finding becomes untestable — see "Does this survive scale?".
+
 GPT-2 (124M). 50,000 GSM8k-Aug training examples / all 17,886 ProsQA. Every arm
 gets an identical epoch budget, identical hyperparameters and the same code
 path — the only difference is what occupies the reasoning slots.
@@ -139,8 +144,9 @@ benefit for less.
 
 ## Caveats
 
-- **One base model, 124M.** The GSM8k depth table shows a visible capacity
-  ceiling; all of this may change with scale.
+- **This half is one base model, 124M.** The GSM8k depth table shows a visible
+  capacity ceiling. Addressed directly in "Does this survive scale?" below,
+  which re-runs everything at 494M.
 - **50k of GSM8k-Aug's 385k** training examples, so absolute accuracies sit
   below the published Coconut figures.
 - **ProsQA is a two-way choice**, so 0.50 is chance and the useful range is
@@ -152,3 +158,84 @@ benefit for less.
   pass, amplified by long sequences and the multi-pass loop). Several arms
   reproduce bit-identically, so this is a property of these runs, not a harness
   bug. Any single-seed difference under ~5 points on ProsQA is noise.
+
+---
+
+# Does this survive scale?
+
+The GSM8k depth table above shows a visible capacity ceiling at 124M, which
+raises an obvious objection: perhaps latent reasoning only "wins" on ProsQA
+because chain-of-thought is *bad* at that size, and perhaps it only "loses" on
+GSM8k because nothing works there. So the whole matrix was re-run on
+**Qwen2.5-0.5B (494M, 4× the parameters)** with the training recipe held
+identical — same 50k examples, same epochs per stage, same curriculum, same
+effective batch. Only the learning rate (1e-4 → 1e-5) and micro-batch moved,
+because they must.
+
+One seed, scored on the same held-out test splits.
+
+| | GSM8k-Aug (n=1301) | | ProsQA (n=500) | |
+| --- | ---: | ---: | ---: | ---: |
+| arm | GPT-2 124M | Qwen 494M | GPT-2 124M | Qwen 494M |
+| `cot` | 0.216 | **0.481** | 0.803 | 0.978 |
+| `coconut` | 0.087 | 0.137 | 0.906 | **1.000** |
+| `pause` | 0.075 | 0.144 | 0.917 | 0.998 |
+| `nocot` | 0.059 | **0.147** | 0.764 | 0.904 |
+
+## The split does not just survive — on arithmetic it widens
+
+**GSM8k: latent reasoning does not benefit from scale at all.**
+
+At 124M, coconut sat clearly above the no-reasoning floor: 0.087 vs 0.059, a
++2.8 point gap that held in all three seeds. At 494M that gap is *gone* — and
+if anything inverted: coconut 0.137 against nocot **0.147**, with heavily
+overlapping intervals ([0.119–0.157] vs [0.129–0.167]). Twelve continuous
+thoughts now buy nothing whatsoever over answering immediately.
+
+Meanwhile chain-of-thought went from 0.216 to 0.481. The ratio widened from
+2.5× to **3.5×**.
+
+The natural reading: the binding constraint on latent arithmetic is not model
+capacity but **the channel**. A fixed number of continuous vectors has to carry
+exact intermediate values, and making the model bigger does not widen that
+channel — it only makes the model better at the thing the channel prevents it
+from doing. Note also that Qwen's `nocot` alone reaches 0.147 (against GPT-2's
+0.059): a stronger pretrained model does more arithmetic in a single forward
+pass, and the latent phase adds nothing on top of that.
+
+**ProsQA: everything saturates, and the ordering survives.**
+
+The latent arms solve the task — coconut 1.000, pause 0.998 — and still beat
+chain-of-thought (0.978) while emitting **5.4× fewer tokens** (7.7 vs 41.9).
+The `nocot` floor also rises sharply, to 0.904.
+
+But the honest caveat is that ProsQA is **saturated** at this scale. With the
+floor at 0.904 and three arms above 0.978, the usable dynamic range is a few
+points, and no ranking within it should be leaned on. The token-efficiency
+result is the robust part: equal-or-better accuracy for a fifth of the output.
+
+## What this changes about the conclusion
+
+The headline stands and sharpens on the calculation side, and becomes
+*untestable* rather than confirmed on the search side:
+
+- **"Hurts on calculation" is stronger at scale.** Latent reasoning is now
+  indistinguishable from no reasoning at all on GSM8k, while CoT nearly
+  doubles.
+- **"Helps on search" is no longer separable from "the task is solved."**
+  ProsQA at 494M cannot distinguish the arms. Testing this properly needs a
+  harder search benchmark — deeper graphs, more distractors — not a bigger
+  model.
+- **The pause control keeps matching coconut.** 0.144 vs 0.137 on GSM8k, 0.998
+  vs 1.000 on ProsQA. Across two model scales and five model/dataset cells, no
+  cell shows continuous feedback reliably beating a learned filler token.
+
+## Caveats specific to this comparison
+
+- **One seed for Qwen** against three for GPT-2. The GSM8k effects are far
+  larger than the measured seed spread, but the ProsQA differences are not.
+- **Tokens emitted are not comparable across models.** Qwen2 splits numbers
+  digit-by-digit, so the same answers cost 4.5 tokens against GPT-2's 2.3. Only
+  the *ratio within a model* means anything.
+- **Learning rate differs by necessity** (1e-4 vs 1e-5); it is the one recipe
+  element that could not be held fixed.
