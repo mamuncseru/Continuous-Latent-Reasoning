@@ -56,9 +56,9 @@ the canonical sets, fetched from the repos the papers published:
 `latentreason/data/synthetic.py` mirrors both shapes in miniature so the test
 suite and the offline demo never touch the network.
 
-**Base model.** GPT-2 (124M) — the canonical Coconut base, small enough to run
-the full curriculum many times on one A40. Qwen2.5-0.5B is a second base if
-the schedule allows.
+**Base models.** GPT-2 (124M) — the canonical Coconut base, small enough to run
+the full curriculum many times on one A40 — and Qwen2.5-0.5B (494M) for the
+scale check, run through the identical recipe.
 
 ## Phases
 
@@ -99,6 +99,12 @@ the schedule allows.
   error analysis; the written [training/adaptation procedure](docs/adaptation-procedure.md)
   and the [helps-vs-hurts findings](docs/findings.md), grounded in this repo's
   measurements.
+- [x] **Phase 9 — Scale check.** Re-run the whole matrix on Qwen2.5-0.5B
+  (494M, 4x GPT-2) with the training recipe held identical, to test whether the
+  helps-vs-hurts split is an artifact of a model too small to do arithmetic.
+  It is not: on GSM8k the CoT advantage *widens* (2.5x -> 3.5x) while latent
+  reasoning falls level with the no-reasoning floor. ProsQA saturates, so the
+  search half becomes untestable at this scale.
 
 ## Result
 
@@ -114,12 +120,14 @@ win belongs to the **training regime** (reserved slots + curriculum), not to
 continuous feedback. Continuous feedback contributes a small, consistent edge
 on arithmetic only (+1.2 points, 3/3 seeds).
 
-- [x] **Phase 9 — Scale check.** Re-run the whole matrix on Qwen2.5-0.5B
-  (494M, 4x GPT-2) with the training recipe held identical, to test whether the
-  helps-vs-hurts split is an artifact of a model too small to do arithmetic.
-  It is not: on GSM8k the CoT advantage *widens* (2.5x -> 3.5x) while latent
-  reasoning falls level with the no-reasoning floor. ProsQA saturates, so the
-  search half becomes untestable at this scale.
+**At 4x scale (Qwen2.5-0.5B, identical recipe) the calculation half sharpens
+and the search half saturates.** GSM8k: cot 0.216 -> 0.481 while coconut
+0.087 -> 0.137, landing level with answering directly (nocot 0.147). The edge
+latent reasoning held over the floor at 124M is gone — the binding constraint
+reads as the channel, not the model. ProsQA: every arm above 0.90 and the
+latent arms at ceiling (1.000 / 0.998), so the ordering survives but the
+dynamic range does not. Across both scales, no cell shows continuous feedback
+reliably beating a learned filler token.
 
 ## Reference
 
