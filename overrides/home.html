@@ -1,0 +1,242 @@
+{% extends "main.html" %}
+
+{% block content %}
+<style>
+  /* Landing page only: let the sections run edge to edge. */
+  .md-content__inner { margin: 0 !important; padding: 0 !important; max-width: 100% !important; }
+  .md-content__inner::before { display: none; }
+  .md-main__inner.md-grid { margin-top: 0 !important; max-width: 100% !important; }
+  .ag-content { max-width: 100% !important; }
+  .md-content { max-width: 100% !important; }
+</style>
+
+{# ══════════════════════════════════════════════════════════════
+   HERO
+══════════════════════════════════════════════════════════════ #}
+<section class="ag-hero">
+  <div class="ag-hero__inner">
+    <div>
+      <span class="ag-badge">Research benchmark</span>
+      <h1>Continuous thoughts vs. tokens,<br><em>measured honestly.</em></h1>
+      <p class="ag-hero__sub">
+        Coconut-style continuous-latent reasoning feeds a transformer's last
+        hidden state straight back as its next input embedding for <code>K</code>
+        silent steps. Compared against chain-of-thought, direct answering, and
+        a learnable pause-token control at matched training budgets across
+        GPT-2 (124M) and Qwen2.5-0.5B (494M).
+      </p>
+      <div class="ag-hero__actions">
+        <a href="getting-started/" class="ag-btn ag-btn--primary">Get started →</a>
+        <a href="results/" class="ag-btn ag-btn--outline">See the results</a>
+      </div>
+    </div>
+    <div class="ag-hero__code">
+      <div class="ag-window">
+        <div class="ag-window__bar">
+          <span class="ag-window__dot"></span><span class="ag-window__dot"></span><span class="ag-window__dot"></span>
+          <span class="ag-window__title">GPT-2 124M · 3 seeds · held-out test splits</span>
+        </div>
+<pre><span class="cm"># ProsQA (n=500) — multi-hop graph search</span>
+<span class="kw">arm       acc    range          toks   passes</span>
+<span class="hl">pause     <span class="ok">0.917</span>  0.910–0.926     8.2     10.4</span><span class="hl">coconut   <span class="ok">0.906</span>  0.874–0.930     8.2     17.4</span>cot       <span class="num">0.803</span>  0.788–0.814    46.7     94.2
+nocot     <span class="num">0.764</span>  0.760–0.768     8.2     10.4
+
+<span class="cm"># GSM8k-Aug (n=1301) — grade-school arithmetic</span>
+<span class="hl">cot       <span class="ok">0.216</span>  0.212–0.220    27.7     66.2</span><span class="lo">coconut   <span class="bad">0.087</span>  0.081–0.091     2.3     18.3</span>pause     <span class="num">0.075</span>  0.069–0.084     2.3      5.3
+nocot     <span class="num">0.059</span>  0.051–0.066     2.3      7.3</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ══════════════════════════════════════════════════════════════
+   THE QUESTION
+══════════════════════════════════════════════════════════════ #}
+<section class="ag-section">
+  <div class="ag-section__inner">
+    <div class="ag-section__label">The question</div>
+    <h2>Where does continuous-latent reasoning help, and where does it hurt?</h2>
+    <div class="ag-question">
+      When you feed hidden states straight back into the transformer instead of
+      decoding tokens, do you buy a better reasoning channel — or just a
+      different trade-off between search breadth and arithmetic precision?
+    </div>
+    <p class="ag-section__desc">
+      Four arms run the exact same code, hyperparameters, and epoch budget:
+      <code>cot</code> (tokens), <code>nocot</code> (direct answer floor),
+      <code>coconut</code> (<code>K</code> continuous thoughts), and
+      <code>pause</code> (<code>K</code> learned filler tokens). The
+      <code>pause</code> control separates extra forward passes and curriculum
+      training from continuous hidden-state feedback itself.
+    </p>
+  </div>
+</section>
+
+{# ══════════════════════════════════════════════════════════════
+   DESIGN PRINCIPLES
+══════════════════════════════════════════════════════════════ #}
+<section class="ag-section ag-section--alt">
+  <div class="ag-section__inner">
+    <div class="ag-section__label">Design principles</div>
+    <h2>Built to isolate the mechanism</h2>
+    <p class="ag-section__desc">
+      Every arm shares one trainer, one evaluator, and one sequence assembler.
+      The only variable that changes is what occupies the reasoning slots.
+    </p>
+    <div class="ag-grid">
+      <div class="ag-card">
+        <div class="ag-card__icon">🔁</div>
+        <h3>True continuous feedback</h3>
+        <p><code>CoconutLM</code> walks the latent region column-by-column,
+          overwriting <code>&lt;latent&gt;</code> embeddings with
+          <code>h<sub>t-1</sub></code> while keeping the autograd graph intact
+          for BPTT. Verified by placeholder-perturbation and detach tests.</p>
+      </div>
+      <div class="ag-card">
+        <div class="ag-card__icon">🧪</div>
+        <h3>The pause-token control</h3>
+        <p><code>pause</code> reserves the identical slots and runs the exact
+          same multi-stage curriculum, but keeps a learned static embedding
+          instead of feeding back <code>h<sub>t</sub></code> — isolating
+          continuous feedback from extra compute.</p>
+      </div>
+      <div class="ag-card">
+        <div class="ag-card__icon">⚖️</div>
+        <h3>Equalised training budgets</h3>
+        <p>A staged arm trains for <code>epochs_per_stage × (max_stage + 1)</code>
+          epochs. Unstaged baselines (<code>cot</code>, <code>nocot</code>)
+          receive the exact same total epoch count so no arm wins on training
+          length.</p>
+      </div>
+      <div class="ag-card">
+        <div class="ag-card__icon">🧾</div>
+        <h3>Honest compute accounting</h3>
+        <p>Continuous thoughts are silent, not free. Evaluation tracks both
+          <strong>tokens emitted</strong> (visible output, excluding EOS) and
+          <strong>forward passes</strong> (latent passes plus decode passes).</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ══════════════════════════════════════════════════════════════
+   FINDINGS
+══════════════════════════════════════════════════════════════ #}
+<section class="ag-section">
+  <div class="ag-section__inner">
+    <div class="ag-section__label">What the numbers say</div>
+    <h2>Helps on search, hurts on calculation — and filler tokens match search</h2>
+    <p class="ag-section__desc">
+      32 trained runs across GPT-2 (124M, 3 seeds) and Qwen2.5-0.5B (494M, 1 seed),
+      scored on held-out test splits (GSM8k n=1301, ProsQA n=500). Full tables,
+      figures, and caveats are on the <a href="results/">results page</a>.
+    </p>
+    <div class="ag-grid">
+      <div class="ag-card">
+        <div class="ag-stat">0.901 <small>→ 0.614</small></div>
+        <h3>CoT collapses at 5 hops</h3>
+        <p>On ProsQA (GPT-2), chain-of-thought drops 28.7 points from 3 to 5
+          hops as early token commitments lock in wrong branches, while
+          <code>coconut</code> rises from 0.875 to 0.947 at 5.7× fewer tokens.</p>
+      </div>
+      <div class="ag-card">
+        <div class="ag-stat">0.481 <small>vs 0.137</small></div>
+        <h3>Scale widens the arithmetic gap</h3>
+        <p>On Qwen2.5-0.5B (4× parameters), GSM8k CoT jumps to 0.481 while
+          <code>coconut</code> lands at 0.137 — level with answering directly
+          (<code>nocot</code> 0.147). The channel, not model size, binds.</p>
+      </div>
+      <div class="ag-card">
+        <div class="ag-stat">91.7% <small>at 60% passes</small></div>
+        <h3>Pause tokens match on search</h3>
+        <p>On ProsQA, static <code>&lt;pause&gt;</code> tokens reach 91.7%
+          (vs <code>coconut</code> 90.6%) using 10.4 forward passes vs 17.4.
+          Most of the search win comes from the curriculum, not continuous
+          feedback.</p>
+      </div>
+      <div class="ag-card">
+        <div class="ag-stat">+1.2 pts <small>(3/3 seeds)</small></div>
+        <h3>Where feedback still shows up</h3>
+        <p>On GPT-2 GSM8k, <code>coconut</code> beats <code>pause</code> in all
+          3 seeds and holds steady as <code>K</code> grows to 12, whereas
+          <code>pause</code> peaks at <code>K = 4</code> and decays.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ══════════════════════════════════════════════════════════════
+   TUTORIALS
+══════════════════════════════════════════════════════════════ #}
+<section class="ag-section ag-section--alt">
+  <div class="ag-section__inner">
+    <div class="ag-section__label">Learn by doing</div>
+    <h2>Tutorials</h2>
+    <p class="ag-section__desc">Every tutorial runs offline on a laptop CPU with no network download required.</p>
+    <div class="ag-grid">
+      <a href="tutorials/latent-loop/" class="ag-tut">
+        <div class="ag-tut__head"><div class="ag-tut__num">Tutorial 01</div><h3>Inside the latent loop</h3></div>
+        <div class="ag-tut__body">
+          <p>Inspect how <code>CoconutLM</code> feeds hidden states back column
+            by column, and run the placeholder-perturbation test that proves
+            <code>&lt;latent&gt;</code> is overwritten while <code>&lt;pause&gt;</code> is read.</p>
+          <div class="ag-tags"><span class="ag-tag">Model</span><span class="ag-tag">CPU</span><span class="ag-tag">10 min</span></div>
+          <span class="ag-tut__link">Read tutorial →</span>
+        </div>
+      </a>
+      <a href="tutorials/curriculum-encoding/" class="ag-tut">
+        <div class="ag-tut__head"><div class="ag-tut__num">Tutorial 02</div><h3>Curriculum encoding &amp; batching</h3></div>
+        <div class="ag-tut__body">
+          <p>Walk a synthetic example through stages 0 to 3, see how loss masks
+            shift as steps internalise, and see why <code>align_latents</code>
+            cuts batch passes by nearly 10×.</p>
+          <div class="ag-tags"><span class="ag-tag">Data</span><span class="ag-tag">CPU</span><span class="ag-tag">10 min</span></div>
+          <span class="ag-tut__link">Read tutorial →</span>
+        </div>
+      </a>
+      <a href="tutorials/offline-demo/" class="ag-tut">
+        <div class="ag-tut__head"><div class="ag-tut__num">Tutorial 03</div><h3>Offline four-arm demo</h3></div>
+        <div class="ag-tut__body">
+          <p>Train all four arms end-to-end on CPU in under a minute on
+            synthetic chained arithmetic and read the accuracy, token, and
+            forward-pass accounting table.</p>
+          <div class="ag-tags"><span class="ag-tag">Pipeline</span><span class="ag-tag">CPU</span><span class="ag-tag">15 min</span></div>
+          <span class="ag-tut__link">Read tutorial →</span>
+        </div>
+      </a>
+      <a href="tutorials/k-sweep-rescore/" class="ag-tut">
+        <div class="ag-tut__head"><div class="ag-tut__num">Tutorial 04</div><h3>K-sweeps &amp; rescoring checkpoints</h3></div>
+        <div class="ag-tut__body">
+          <p>Use the CLI to inspect resolved configs, run a K-sweep, and
+            re-evaluate a saved checkpoint at any split or latent budget without
+            retraining.</p>
+          <div class="ag-tags"><span class="ag-tag">CLI</span><span class="ag-tag">CPU</span><span class="ag-tag">15 min</span></div>
+          <span class="ag-tut__link">Read tutorial →</span>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+
+{# ══════════════════════════════════════════════════════════════
+   QUICK START
+══════════════════════════════════════════════════════════════ #}
+<section class="ag-section">
+  <div class="ag-section__inner">
+    <div class="ag-section__label">Quick start</div>
+    <h2>From clone to four-arm demo in two minutes</h2>
+    <p class="ag-section__desc">The 160-test suite and the offline demo run on CPU with synthetic datasets and miniature GPT-2 models.</p>
+    <div class="ag-steps">
+      <div class="ag-step"><div class="ag-step__num">01</div><h4>Clone</h4>
+        <p><code>git clone https://github.com/mamuncseru/Continuous-Latent-Reasoning</code></p></div>
+      <div class="ag-step"><div class="ag-step__num">02</div><h4>Install</h4>
+        <p><code>pip install -r requirements.txt</code> (install PyTorch CUDA first for GPU runs)</p></div>
+      <div class="ag-step"><div class="ag-step__num">03</div><h4>Verify</h4>
+        <p><code>pytest</code> — 160 CPU-only tests covering the latent loop, curriculum, and report</p></div>
+      <div class="ag-step"><div class="ag-step__num">04</div><h4>Run the demo</h4>
+        <p><code>python examples/offline_demo.py</code> — all four arms end-to-end in ~1 minute</p></div>
+    </div>
+    <a href="getting-started/" class="ag-btn ag-btn--primary">Read the full guide →</a>
+  </div>
+</section>
+{% endblock %}

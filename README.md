@@ -1,14 +1,19 @@
-# continuous_latent_reasoning
+# Continuous Latent Reasoning
 
-Coconut-style **continuous-latent reasoning** on a small open-weights model: the
-model's last hidden state is fed straight back as its next input embedding for
-`K` "thinking" steps, and only then does it decode a token answer. The reasoning
-never passes through the vocabulary.
+[![Docs](https://img.shields.io/badge/docs-mamuncseru.github.io-db2777)](https://mamuncseru.github.io/Continuous-Latent-Reasoning/)
+![Status](https://img.shields.io/badge/status-complete-22c55e)
+![Python](https://img.shields.io/badge/python-3.11%2B-3776ab)
 
-Compared against standard chain-of-thought on two reasoning datasets, measuring
-**accuracy** and **tokens emitted**.
+Coconut-style **continuous-latent reasoning** on small open-weights language
+models: the model's last hidden state is fed straight back as its next input
+embedding for `K` silent thinking steps, and only then does it decode a token
+answer. Compared against standard chain-of-thought, direct answering, and a
+learnable pause-token control at matched training budgets on **GSM8k-Aug** and
+**ProsQA** across **GPT-2 (124M)** and **Qwen2.5-0.5B (494M)**.
 
-```
+📖 **Documentation:** <https://mamuncseru.github.io/Continuous-Latent-Reasoning/>
+
+```text
 standard CoT     q → [tok][tok][tok] … → answer      reasoning squeezed through
                         ↑ argmax + embed              a ~50k-way discrete bottleneck
 
@@ -17,137 +22,138 @@ Coconut          q → <bot> → h₁ → h₂ → … → h_K → <eot> → ans
                              hidden state = next embedding   back in, no sampling
 ```
 
-## The result
+## The question
+
+> Where does continuous-latent reasoning help, and where does it hurt — and how
+> much of the effect comes from continuous hidden-state feedback versus
+> reserving reasoning slots with a curriculum?
+
+## Headline result
 
 **Latent reasoning helps when the task's difficulty is search, and hurts when it
-is calculation.** It is not a drop-in replacement for chain-of-thought — it is a
-different trade, and the problem decides which side you land on.
+is calculation — and at 4× scale the calculation gap widens.**
 
-GPT-2 124M, 3 seeds, held-out test splits (GSM8k n=1301, ProsQA n=500):
+Held-out test splits (GSM8k-Aug `n = 1301`, ProsQA `n = 500`); GPT-2 averaged
+over 3 seeds (observed min–max in parentheses), Qwen2.5-0.5B 1 seed with the
+identical training recipe:
 
-| | GSM8k-Aug (arithmetic) | ProsQA (multi-hop search) |
-| --- | --- | --- |
-| chain-of-thought | **21.6%** @ 27.6 tokens | 80.3% @ 48.0 tokens |
-| continuous latent | 8.7% @ 2.3 tokens | **90.6%** @ 8.2 tokens |
-
-The mechanism is clearest split by reasoning depth. On ProsQA, CoT is the
-joint-*best* arm at three hops and the *worst by thirty points* at five, while
-latent reasoning mildly improves:
-
-| ProsQA accuracy | 3 hops | 4 hops | 5 hops | Δ |
+| Arm | GSM8k GPT-2 (124M) | GSM8k Qwen (494M) | ProsQA GPT-2 (124M) | ProsQA Qwen (494M) |
 | --- | ---: | ---: | ---: | ---: |
-| chain-of-thought | 0.901 | 0.790 | **0.614** | **−0.287** |
-| continuous latent | 0.875 | 0.919 | **0.947** | **+0.072** |
+| `cot` (tokens) | **0.216** (0.212–0.220) | **0.481** | 0.803 (0.788–0.814) | 0.978 |
+| `coconut` (`K` continuous) | 0.087 (0.081–0.091) | 0.137 | 0.906 (0.874–0.930) | **1.000** |
+| `pause` (`K` filler tokens) | 0.075 (0.069–0.084) | 0.144 | **0.917** (0.910–0.926) | 0.998 |
+| `nocot` (answer only) | 0.059 (0.051–0.066) | 0.147 | 0.764 (0.760–0.768) | 0.904 |
 
-Writing a chain forces a commitment at every step, and an argmax at hop two
-cannot be revisited at hop four. A continuous thought is not forced to commit —
-it can hold several candidate paths until later steps disambiguate. Arithmetic
-gives no credit for that: `<<600*30/100=180>>` has exactly one right answer.
+Three mechanisms explain the table:
 
-**But the filler-token control changes the conclusion.** A `pause` arm that
-reserves the same slots with a *learned constant* instead of a fed-back hidden
-state reaches 91.7% on ProsQA — as good as coconut, at 60% of the forward
-passes. So the large effect is the **training regime** (reserved slots +
-curriculum internalisation), not continuous feedback specifically. Continuous
-feedback adds a small, consistent edge on arithmetic only (+1.2 points, 3/3
-seeds), corroborated by the K sweep where coconut climbs and holds while pause
-peaks and decays.
+- **Search vs. calculation (depth breakdown).** On ProsQA (GPT-2), CoT is the
+  joint-best arm at 3 hops (0.901) and the worst by 30 points at 5 hops
+  (**0.614**, Δ = −0.287), while `coconut` climbs from 0.875 to **0.947**
+  (Δ = +0.072) while emitting 5.7× fewer tokens (8.2 vs. 46.7). Early token
+  commitments lock in wrong branches; latent thoughts do not have to commit.
+  Arithmetic gives no credit for superposition: `<<600*30/100=180>>` has one
+  right answer.
+- **The pause-token control qualifies the search win.** Static `<pause>` tokens
+  in the same slots reach **91.7%** on ProsQA at 60% of `coconut`'s forward
+  passes (10.4 vs. 17.4). Most of the search gain belongs to the **training
+  regime** (reserved slots + curriculum internalisation), not continuous
+  feedback specifically. Continuous feedback adds a small, consistent edge on
+  GPT-2 arithmetic only (+1.2 points, 3/3 seeds), corroborated by the K sweep
+  where `coconut` climbs and holds while `pause` peaks at `K = 4` and decays.
+- **4× scale sharpens the arithmetic limit.** On Qwen2.5-0.5B, CoT jumps from
+  0.216 to **0.481** while `coconut` lands at 0.137 — level with answering
+  directly (`nocot` 0.147). The binding constraint reads as the **channel**,
+  not model capacity. On ProsQA every arm exceeds 0.90 and latent arms hit
+  ceiling (1.000 / 0.998), so testing the search half at scale needs a harder
+  benchmark.
 
-That is a weaker claim than "Coconut wins", and it is what these runs support.
+See [Results](https://mamuncseru.github.io/Continuous-Latent-Reasoning/results/),
+[docs/findings.md](docs/findings.md), and
+[docs/adaptation-procedure.md](docs/adaptation-procedure.md) for the full
+analysis and caveats.
 
-**And at 4x the scale, the calculation finding gets stronger.** Re-running the
-whole matrix on Qwen2.5-0.5B (494M) with an identical recipe: chain-of-thought
-on GSM8k goes 0.216 -> **0.481**, while latent reasoning goes 0.087 -> 0.137 and
-lands *level with answering directly* (`nocot` 0.147). The +2.8-point edge
-latent reasoning held over the no-reasoning floor at 124M is gone. The binding
-constraint looks like the **channel**, not the model: a fixed number of
-continuous vectors cannot carry exact intermediate values, and a bigger model
-does not widen it. On ProsQA everything saturates (coconut 1.000, cot 0.978,
-floor 0.904), so that half of the claim becomes untestable at this scale rather
-than confirmed — it needs a harder search benchmark, not a bigger model.
-
-→ Full analysis with caveats: **[docs/findings.md](docs/findings.md)**
-→ How to train one: **[docs/adaptation-procedure.md](docs/adaptation-procedure.md)**
-
-## The four arms
-
-Every arm runs the same code, the same hyperparameters and the same epoch
-budget. The only difference is what occupies the reasoning slots — which is what
-makes the comparison mean anything.
-
-| arm | emits before the answer | isolates |
-| --- | --- | --- |
-| `cot` | full chain-of-thought, as tokens | the standard baseline |
-| `nocot` | nothing | task priors / the floor |
-| `coconut` | `K` continuous thoughts | latent reasoning |
-| `pause` | `K` learnable `<pause>` tokens | extra compute, no feedback |
-
-## Setup
+## Quick start
 
 ```bash
+git clone https://github.com/mamuncseru/Continuous-Latent-Reasoning.git
+cd Continuous-Latent-Reasoning
+
 python3.11 -m venv .venv
 .venv/bin/pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cu121
 .venv/bin/pip install -r requirements.txt
-.venv/bin/python -m pytest            # ~150 tests, CPU-only, no network
+
+.venv/bin/python -m pytest                 # 160 tests, CPU-only, no network
+.venv/bin/python examples/offline_demo.py  # full 4-arm pipeline on CPU (~1 min)
 ```
 
-See the whole pipeline run end to end on CPU in about a minute:
+For real GPU runs (datasets + base models cached once on the login node):
 
 ```bash
-.venv/bin/python examples/offline_demo.py
+.venv/bin/python scripts/prefetch.py
+.venv/bin/python scripts/prefetch.py --base-model Qwen/Qwen2.5-0.5B
+./scripts/submit_matrix.sh                 # GPT-2, 4 arms x 2 datasets
+./scripts/submit_matrix.sh --model qwen    # Qwen2.5-0.5B, identical recipe
+.venv/bin/python scripts/rescore_all.py --split test
+.venv/bin/python -m latentreason.report --results results --split test
 ```
 
-## Running the real thing
+## How the comparison is kept honest
 
-```bash
-.venv/bin/python scripts/prefetch.py            # compute nodes have no egress
-sbatch scripts/slurm_run.sh --arm coconut --dataset prosqa --k-sweep
-./scripts/submit_matrix.sh                      # the full arm x dataset matrix
-./scripts/submit_matrix.sh --model qwen         # same recipe, Qwen2.5-0.5B
-./scripts/submit_matrix.sh --seed 1             # a replication
-.venv/bin/python -m latentreason.report --results results
-```
+| Arm | Emits before the answer | Isolates |
+| --- | --- | --- |
+| `cot` | Full chain-of-thought, as tokens | Standard discrete baseline |
+| `nocot` | Nothing | Direct-answer floor / task priors |
+| `coconut` | `K` continuous thoughts | Hidden-state feedback + curriculum |
+| `pause` | `K` learnable `<pause>` tokens | Extra compute + curriculum, no feedback |
 
-Each run writes a self-describing directory — the exact config, the training
-log, per-stage and K-sweep metrics, and every generation:
+All four arms share one trainer, one evaluator, one sequence assembler
+(`assemble()`), and an equalised total epoch budget
+(`epochs_per_stage × (max_stage + 1)`). Evaluation reports both **tokens
+emitted** (excluding EOS) and total **forward passes** (latent + decode).
 
-```
-results/prosqa-coconut-seed0/
-├── config.json          the config that produced this, round-trippable
-├── metrics.json         final + per-stage + K sweep + environment
-├── generations.jsonl    every prediction, for error analysis
-├── train_log.jsonl
-└── checkpoint/
-```
+## Status
 
-## Datasets
+| Phase | State |
+| --- | --- |
+| 0–1: Scaffold, data loaders (GSM8k-Aug, ProsQA, synthetic), stage-aware encoding | ✅ Done |
+| 2–3: `CoconutLM` continuous loop, `cot` / `nocot` / `pause` arms | ✅ Done |
+| 4–6: Curriculum trainer, latent-aware decoding, experiment harness, SLURM scripts | ✅ Done |
+| 7–8: 24 GPT-2 A40 runs (3 seeds), test-split rescoring, report, figures, findings | ✅ Done |
+| 9: 4× scale check on Qwen2.5-0.5B (8 runs, identical recipe) | ✅ Done |
 
-Both are the canonical sets, fetched from the repos the papers published, and
-cached on first use.
-
-- **GSM8k-Aug** — 385,620 grade-school arithmetic problems whose chains are
-  reduced to bare `<<a*b=c>>` steps. Released with Deng et al.'s implicit-CoT
-  work; the set Coconut trains on.
-- **ProsQA** — 17,886/300/500, released with Coconut. Multi-hop entailment over
-  a DAG of invented concepts with distractor branches, ending in a two-way
-  choice.
-
-`latentreason/data/synthetic.py` mirrors both shapes in miniature so the test
-suite and the demo never touch the network.
+The full plan and phase log are in [ROADMAP.md](ROADMAP.md).
 
 ## Layout
 
-| Path | What it holds |
-| --- | --- |
-| `latentreason/models/coconut.py` | the latent loop — the heart of the project |
-| `latentreason/curriculum.py` | what each arm trains on, and in what order |
-| `latentreason/train.py` | multi-stage curriculum trainer |
-| `latentreason/generate.py` | latent-aware decoding + token accounting |
-| `latentreason/evaluate.py` | accuracy, tokens, compute |
-| `latentreason/report.py` | tables and figures |
-| `docs/` | the adaptation procedure and the findings |
+```text
+latentreason/
+  config.py          ExperimentConfig + special token constants
+  curriculum.py      per-arm stage schedules and equalised epoch budgets
+  data/              ReasoningExample, GSM8k-Aug/ProsQA loaders, synthetic mirrors, encoding, collate
+  models/            CoconutLM continuous loop + tokenizer/model builders
+  train.py           multi-stage curriculum trainer with length bucketing
+  generate.py        latent-aware greedy decoding + token/pass accounting
+  evaluate.py        exact-match scoring + wrong-branch tracking
+  experiment.py      self-describing run directories
+  rescore.py         re-evaluate saved checkpoints at any split or K
+  report.py          markdown tables + light/dark figures
+  run.py             CLI entry point
+examples/            CPU-only offline four-arm demo
+scripts/             prefetch, SLURM matrix submission, test-split rescoring
+tests/               160 CPU-only unit and integration tests
+docs/                documentation site, adaptation procedure, and findings
+```
 
-## Reference
+## Documentation site
+
+```bash
+pip install -r requirements-docs.txt
+mkdocs serve
+```
+
+It deploys to GitHub Pages automatically on every push to `main`.
+
+## References
 
 - Hao et al., *Training Large Language Models to Reason in a Continuous Latent
   Space* (2024) — Coconut.
